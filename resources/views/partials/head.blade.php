@@ -1,6 +1,6 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#1d5c68" />
+<meta name="theme-color" content="#093b46" />
 <meta name="apple-mobile-web-app-title" content="{{ config('app.name') }}" />
 
 <title>

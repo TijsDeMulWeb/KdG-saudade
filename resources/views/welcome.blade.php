@@ -5,9 +5,8 @@
     </head>
     <body class="min-h-svh bg-brand-800 font-sans text-white antialiased">
         <div class="mx-auto flex min-h-svh max-w-5xl flex-col px-4 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:px-8">
-            <header class="flex h-20 items-center gap-3">
-                <x-app-logo-icon class="size-10" />
-                <span class="font-display text-2xl font-bold">{{ config('app.name') }}</span>
+            <header class="flex h-20 items-center">
+                <x-app-logo :href="route('home')" class="-ms-2 text-white!" />
             </header>
 
             <main class="flex flex-1 flex-col justify-center py-12">
