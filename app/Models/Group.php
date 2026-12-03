@@ -48,6 +48,17 @@ class Group extends Model
         return $this->hasMany(Invite::class);
     }
 
+    /** @return HasMany<Game, $this> */
+    public function games(): HasMany
+    {
+        return $this->hasMany(Game::class);
+    }
+
+    public function openGame(): ?Game
+    {
+        return $this->games()->open()->latest('id')->first();
+    }
+
     public function hasMember(User $user): bool
     {
         return $this->members()->whereKey($user->id)->exists();

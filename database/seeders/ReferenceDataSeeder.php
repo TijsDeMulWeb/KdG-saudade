@@ -16,6 +16,7 @@ class ReferenceDataSeeder extends Seeder
             PlanSeeder::class,
             InviteStatusSeeder::class,
             BadgeSeeder::class,
+            CardTypeSeeder::class,
         ]);
     }
 }
