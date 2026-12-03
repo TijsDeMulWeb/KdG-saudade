@@ -1,6 +1,7 @@
 @props([
     'icon',
     'current' => false,
+    'count' => 0,
 ])
 
 <a
@@ -12,6 +13,14 @@
     @if($current) aria-current="page" @endif
     wire:navigate
 >
-    <flux:icon :name="$icon" :variant="$current ? 'solid' : 'outline'" class="size-6" />
+    <span class="relative">
+        <flux:icon :name="$icon" :variant="$current ? 'solid' : 'outline'" class="size-6" />
+
+        @if($count)
+            <span class="absolute -top-1 -right-3 min-w-5 rounded-full bg-red-600 px-1.5 text-center text-xs leading-5 font-semibold text-white">
+                {{ $count }}<span class="sr-only"> {{ __('new') }}</span>
+            </span>
+        @endif
+    </span>
     {{ $slot }}
 </a>

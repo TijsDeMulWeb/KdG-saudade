@@ -5,7 +5,10 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -19,6 +22,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property int $id
  * @property string $name
  * @property string|null $username
+ * @property string $friend_code
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
@@ -40,6 +44,47 @@ class User extends Authenticatable implements PasskeyUser
     use Notifiable;
     use PasskeyAuthenticatable;
     use TwoFactorAuthenticatable;
+
+    protected static function booted(): void
+    {
+        static::creating(function (User $user) {
+            $user->friend_code ??= Str::random(16);
+        });
+    }
+
+    /** @return HasMany<Friendship, $this> */
+    public function sentFriendships(): HasMany
+    {
+        return $this->hasMany(Friendship::class, 'requester_id');
+    }
+
+    /** @return HasMany<Friendship, $this> */
+    public function receivedFriendships(): HasMany
+    {
+        return $this->hasMany(Friendship::class, 'addressee_id');
+    }
+
+    public function isFriendsWith(User $other): bool
+    {
+        return Friendship::between($this, $other)->accepted()->exists();
+    }
+
+    /** The friendship or request between this user and the viewer, based on relations loaded for that viewer. */
+    public function loadedFriendship(): ?Friendship
+    {
+        return $this->sentFriendships->first() ?? $this->receivedFriendships->first();
+    }
+
+    /** @param Builder<User> $query */
+    #[Scope]
+    protected function friendsOf(Builder $query, User $user): void
+    {
+        $query->where(function (Builder $query) use ($user) {
+            $query
+                ->whereHas('sentFriendships', fn (Builder $friendships) => $friendships->where('addressee_id', $user->id)->whereNotNull('accepted_at'))
+                ->orWhereHas('receivedFriendships', fn (Builder $friendships) => $friendships->where('requester_id', $user->id)->whereNotNull('accepted_at'));
+        });
+    }
 
     /**
      * Get the attributes that should be cast.

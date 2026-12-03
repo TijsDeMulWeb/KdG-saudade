@@ -21,6 +21,14 @@
                 <x-bottom-nav-item icon="home" :href="route('app.index')" :current="request()->routeIs('app.*')">
                     {{ __('Home') }}
                 </x-bottom-nav-item>
+                <x-bottom-nav-item
+                    icon="users"
+                    :href="route('friends.index')"
+                    :current="request()->routeIs('friends.*', 'friendRequests.*', 'friendLinks.*')"
+                    :count="auth()->user()->receivedFriendships()->pending()->count()"
+                >
+                    {{ __('Friends') }}
+                </x-bottom-nav-item>
                 <x-bottom-nav-item icon="user-circle" :href="route('profile.edit')" :current="request()->routeIs('profile.*', 'security.*', 'appearance.*')">
                     {{ __('Profile') }}
                 </x-bottom-nav-item>
