@@ -3,6 +3,7 @@
 use App\Http\Controllers\AppHomeController;
 use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\CalendarFeedsController;
+use App\Http\Controllers\EventsController;
 use App\Http\Controllers\FollowRequestsController;
 use App\Http\Controllers\FollowsController;
 use App\Http\Controllers\GroupMembershipsController;
@@ -13,8 +14,12 @@ use App\Http\Controllers\PeopleController;
 use App\Http\Controllers\RedirectToHomeController;
 use App\Http\Controllers\RefreshCalendarFeedController;
 use App\Http\Controllers\VenueDashboardController;
+use App\Http\Controllers\VenuePhotosController;
+use App\Http\Controllers\VenuesController;
+use App\Models\Event;
 use App\Models\Group;
 use App\Models\User;
+use App\Models\Venue;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -98,6 +103,48 @@ Route::middleware('auth')->group(function () {
     Route::get('venue', [VenueDashboardController::class, 'index'])
         ->can('viewVenueDashboard', User::class)
         ->name('venueDashboard.index');
+
+    Route::get('venue/profile/create', [VenuesController::class, 'create'])
+        ->can('create', Venue::class)
+        ->name('venues.create');
+
+    Route::post('venue/profile', [VenuesController::class, 'store'])->name('venues.store');
+
+    Route::get('venue/profile/edit', [VenuesController::class, 'edit'])
+        ->can('manageOwn', Venue::class)
+        ->name('venues.edit');
+
+    Route::put('venue/profile', [VenuesController::class, 'update'])->name('venues.update');
+
+    Route::get('venues/{venue}', [VenuesController::class, 'show'])
+        ->can('view', 'venue')
+        ->name('venues.show');
+
+    Route::post('venue/photos', [VenuePhotosController::class, 'store'])->name('venuePhotos.store');
+
+    Route::delete('venue/photos/{venuePhoto}', [VenuePhotosController::class, 'destroy'])
+        ->can('delete', 'venuePhoto')
+        ->name('venuePhotos.destroy');
+
+    Route::get('venue/events', [EventsController::class, 'index'])
+        ->can('viewAny', Event::class)
+        ->name('events.index');
+
+    Route::get('venue/events/create', [EventsController::class, 'create'])
+        ->can('create', Event::class)
+        ->name('events.create');
+
+    Route::post('venue/events', [EventsController::class, 'store'])->name('events.store');
+
+    Route::get('venue/events/{event}/edit', [EventsController::class, 'edit'])
+        ->can('update', 'event')
+        ->name('events.edit');
+
+    Route::put('venue/events/{event}', [EventsController::class, 'update'])->name('events.update');
+
+    Route::delete('venue/events/{event}', [EventsController::class, 'destroy'])
+        ->can('delete', 'event')
+        ->name('events.destroy');
 });
 
 require __DIR__.'/settings.php';

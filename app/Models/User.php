@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -55,6 +56,8 @@ class User extends Authenticatable implements PasskeyUser
 
     protected static function booted(): void
     {
+        static::deleting(fn (User $user) => $user->venue?->delete());
+
         static::deleted(function (User $user) {
             if ($user->avatar_path) {
                 Storage::disk('public')->delete($user->avatar_path);
@@ -117,6 +120,12 @@ class User extends Authenticatable implements PasskeyUser
     public function categoryScores(): HasMany
     {
         return $this->hasMany(CategoryScore::class);
+    }
+
+    /** @return HasOne<Venue, $this> The profile of a venue account. */
+    public function venue(): HasOne
+    {
+        return $this->hasOne(Venue::class);
     }
 
     public function needsOnboarding(): bool

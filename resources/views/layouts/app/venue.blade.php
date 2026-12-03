@@ -14,6 +14,12 @@
                 <flux:sidebar.item icon="chart-bar" :href="route('venueDashboard.index')" :current="request()->routeIs('venueDashboard.*')" wire:navigate>
                     {{ __('Dashboard') }}
                 </flux:sidebar.item>
+                <flux:sidebar.item icon="calendar-days" :href="route('events.index')" :current="request()->routeIs('events.*')" wire:navigate>
+                    {{ __('Events') }}
+                </flux:sidebar.item>
+                <flux:sidebar.item icon="building-storefront" :href="route('venues.edit')" :current="request()->routeIs('venues.*')" wire:navigate>
+                    {{ __('Venue profile') }}
+                </flux:sidebar.item>
                 <flux:sidebar.item icon="cog-6-tooth" :href="route('profile.edit')" :current="request()->routeIs('profile.*', 'security.*', 'appearance.*')" wire:navigate>
                     {{ __('Settings') }}
                 </flux:sidebar.item>

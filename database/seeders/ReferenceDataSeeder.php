@@ -13,6 +13,7 @@ class ReferenceDataSeeder extends Seeder
             RolesAndPermissionsSeeder::class,
             AvailabilityLookupSeeder::class,
             IdeaSeeder::class,
+            PlanSeeder::class,
         ]);
     }
 }

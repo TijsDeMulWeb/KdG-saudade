@@ -30,11 +30,7 @@ class DatabaseSeeder extends Seeder
         $this->seedGroups($lisa);
         $this->call(DemoAvailabilitySeeder::class);
         $this->call(DemoSwipeSeeder::class);
-
-        User::factory()->venue()->create([
-            'name' => 'Café De Muze',
-            'email' => 'demuze@saudade.test',
-        ]);
+        $this->call(DemoVenueSeeder::class);
     }
 
     protected function seedFollows(User $lisa): void

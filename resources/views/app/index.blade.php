@@ -17,4 +17,18 @@
             <span class="block text-sm text-zinc-500">{{ __('Link your calendar or set when you are free.') }}</span>
         </span>
     </a>
+
+    @if ($events->isNotEmpty())
+        <section class="mt-8">
+            <flux:heading size="lg" level="2" class="font-display">{{ __('Coming up in town') }}</flux:heading>
+
+            <ul class="mt-3 space-y-3">
+                @foreach ($events as $event)
+                    <li>
+                        <x-event.card :event="$event" :href="route('venues.show', $event->venue)" show-venue />
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
 </x-layouts::app>
