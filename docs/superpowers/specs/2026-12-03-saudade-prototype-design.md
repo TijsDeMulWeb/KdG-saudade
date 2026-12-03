@@ -35,7 +35,7 @@ Users: students and young adults up to about 40. Paying side: cafés, venues, in
 
 | Topic | Decision |
 |---|---|
-| Stack | Laravel 12, Livewire starter kit (Livewire 4, Fortify, Flux), Tailwind 4, Pest, Herd |
+| Stack | Laravel 13, Livewire starter kit (Livewire 4, Fortify, Flux), Tailwind 4, Pest, Herd |
 | Approach | Hybrid (C): starter kit for auth and settings. Own pages via CRUD controllers, Form Requests, policies and Blade views. Livewire for interactive parts: swiping, availability grid, map filters, RSVP, dashboard charts |
 | Roles | `spatie/laravel-permission`: `user`, `venue`, `admin`. Feature access via permissions checked in policies |
 | Platform admin | Filament |
