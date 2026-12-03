@@ -187,6 +187,19 @@ class Game extends Model
         return $this->players()->count() >= self::$maximumPlayers;
     }
 
+    public function isJoinable(): bool
+    {
+        if (! $this->isWaiting()) {
+            return false;
+        }
+
+        if ($this->created_at->lte(now()->subHours(self::$staleAfterHours))) {
+            return false;
+        }
+
+        return ! $this->isFull();
+    }
+
     public function isWithinReach(Coordinates $position): bool
     {
         if ($this->latitude === null || $this->longitude === null) {

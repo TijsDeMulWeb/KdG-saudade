@@ -6,11 +6,13 @@ use App\Http\Controllers\CalendarFeedsController;
 use App\Http\Controllers\EventsController;
 use App\Http\Controllers\FollowRequestsController;
 use App\Http\Controllers\FollowsController;
+use App\Http\Controllers\GamesController;
 use App\Http\Controllers\GroupMembershipsController;
 use App\Http\Controllers\GroupsController;
 use App\Http\Controllers\HomeAreaController;
 use App\Http\Controllers\IdeasController;
 use App\Http\Controllers\InvitesController;
+use App\Http\Controllers\JoinGameController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MeetupPhotosController;
 use App\Http\Controllers\NotificationsController;
@@ -19,6 +21,7 @@ use App\Http\Controllers\PeopleController;
 use App\Http\Controllers\PlansController;
 use App\Http\Controllers\RedirectToHomeController;
 use App\Http\Controllers\RefreshCalendarFeedController;
+use App\Http\Controllers\StartGameController;
 use App\Http\Controllers\SubscriptionsController;
 use App\Http\Controllers\SuggestionInvitesController;
 use App\Http\Controllers\VenueDashboardController;
@@ -94,6 +97,22 @@ Route::middleware('auth')->group(function () {
     Route::post('groups/{group}/invites', [InvitesController::class, 'store'])->name('invites.store');
 
     Route::post('groups/{group}/suggestion-invites', [SuggestionInvitesController::class, 'store'])->name('suggestionInvites.store');
+
+    Route::post('groups/{group}/games', [GamesController::class, 'store'])->name('games.store');
+
+    Route::get('games/{game}', [GamesController::class, 'show'])
+        ->can('view', 'game')
+        ->name('games.show');
+
+    Route::delete('games/{game}', [GamesController::class, 'destroy'])
+        ->can('delete', 'game')
+        ->name('games.destroy');
+
+    Route::post('games/{game}/join', JoinGameController::class)->name('games.join');
+
+    Route::post('games/{game}/start', StartGameController::class)
+        ->can('start', 'game')
+        ->name('games.start');
 
     Route::get('invites', [InvitesController::class, 'index'])
         ->can('viewAny', Invite::class)

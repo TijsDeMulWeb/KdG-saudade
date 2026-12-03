@@ -20,6 +20,8 @@
         @endforeach
     </ul>
 
+    <x-games.group-table :group="$group" :game="$game" class="mt-8" />
+
     <section class="mt-8">
         <div class="flex items-center justify-between gap-3">
             <flux:heading size="lg" level="2" class="font-display">{{ __('Plans') }}</flux:heading>

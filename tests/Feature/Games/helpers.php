@@ -14,6 +14,8 @@ function startedGame(int $players = 3): Game
         $game->seat($user);
     }
 
+    $game->group->members()->syncWithoutDetaching($game->players()->pluck('user_id'));
+
     app(StartGameAction::class)->execute($game);
 
     return $game->refresh();
