@@ -14,3 +14,5 @@ php artisan storage:link
 ```
 
 Open https://saudade.test.
+
+Linked calendars are synced every 15 minutes by the scheduler. Locally, run `php artisan schedule:work`, or `php artisan sync-calendar-feeds` to sync once.

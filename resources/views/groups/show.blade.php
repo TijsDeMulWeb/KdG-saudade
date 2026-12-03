@@ -20,6 +20,10 @@
         @endforeach
     </ul>
 
+    <div class="mt-8">
+        <livewire:availability.group-grid :group="$group" />
+    </div>
+
     @can('leave', $group)
         <form method="POST" action="{{ route('groupMemberships.destroy', $group) }}" class="mt-8">
             @csrf

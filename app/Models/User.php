@@ -27,6 +27,9 @@ use Spatie\Permission\Traits\HasRoles;
  * @property bool $is_private
  * @property string|null $bio
  * @property string|null $avatar_path
+ * @property string|null $ics_url
+ * @property Carbon|null $ics_synced_at
+ * @property string|null $ics_error
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
@@ -38,7 +41,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'username', 'email', 'password', 'is_private', 'bio', 'avatar_path'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Hidden(['ics_url', 'password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
@@ -89,6 +92,30 @@ class User extends Authenticatable implements PasskeyUser
     public function receivedFollows(): HasMany
     {
         return $this->hasMany(Follow::class, 'followed_id');
+    }
+
+    /** @return HasMany<BusyPeriod, $this> */
+    public function busyPeriods(): HasMany
+    {
+        return $this->hasMany(BusyPeriod::class);
+    }
+
+    /** @return HasMany<AvailabilityOverride, $this> */
+    public function availabilityOverrides(): HasMany
+    {
+        return $this->hasMany(AvailabilityOverride::class);
+    }
+
+    public function hasCalendarFeed(): bool
+    {
+        return $this->ics_url !== null;
+    }
+
+    /** @param Builder<User> $query */
+    #[Scope]
+    protected function withCalendarFeed(Builder $query): void
+    {
+        $query->whereNotNull('ics_url');
     }
 
     public function isFriendsWith(User $other): bool
@@ -185,6 +212,8 @@ class User extends Authenticatable implements PasskeyUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_private' => 'boolean',
+            'ics_url' => 'encrypted',
+            'ics_synced_at' => 'datetime',
         ];
     }
 

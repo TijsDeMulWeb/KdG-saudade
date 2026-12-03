@@ -11,6 +11,11 @@ class UserPolicy
         return $user->can('use app');
     }
 
+    public function manageAvailability(User $user): bool
+    {
+        return $user->can('use app');
+    }
+
     public function viewProfile(User $user, User $other): bool
     {
         if (! $this->viewApp($user)) {

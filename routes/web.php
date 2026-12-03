@@ -1,12 +1,15 @@
 <?php
 
 use App\Http\Controllers\AppHomeController;
+use App\Http\Controllers\AvailabilityController;
+use App\Http\Controllers\CalendarFeedsController;
 use App\Http\Controllers\FollowRequestsController;
 use App\Http\Controllers\FollowsController;
 use App\Http\Controllers\GroupMembershipsController;
 use App\Http\Controllers\GroupsController;
 use App\Http\Controllers\PeopleController;
 use App\Http\Controllers\RedirectToHomeController;
+use App\Http\Controllers\RefreshCalendarFeedController;
 use App\Http\Controllers\VenueDashboardController;
 use App\Models\Group;
 use App\Models\User;
@@ -64,6 +67,23 @@ Route::middleware('auth')->group(function () {
     Route::delete('groups/{group}/membership', [GroupMembershipsController::class, 'destroy'])
         ->can('leave', 'group')
         ->name('groupMemberships.destroy');
+
+    Route::get('availability', [AvailabilityController::class, 'index'])
+        ->can('manageAvailability', User::class)
+        ->name('availability.index');
+
+    Route::put('calendar-feed', [CalendarFeedsController::class, 'update'])
+        ->middleware('throttle:10,1')
+        ->name('calendarFeeds.update');
+
+    Route::delete('calendar-feed', [CalendarFeedsController::class, 'destroy'])
+        ->can('manageAvailability', User::class)
+        ->name('calendarFeeds.destroy');
+
+    Route::post('calendar-feed/refresh', RefreshCalendarFeedController::class)
+        ->middleware('throttle:10,1')
+        ->can('manageAvailability', User::class)
+        ->name('calendarFeeds.refresh');
 
     Route::get('venue', [VenueDashboardController::class, 'index'])
         ->can('viewVenueDashboard', User::class)

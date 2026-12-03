@@ -12,7 +12,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call(RolesAndPermissionsSeeder::class);
+        $this->call(ReferenceDataSeeder::class);
 
         User::factory()->admin()->create([
             'name' => 'Admin',
@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
 
         $this->seedFollows($lisa);
         $this->seedGroups($lisa);
+        $this->call(DemoAvailabilitySeeder::class);
 
         User::factory()->venue()->create([
             'name' => 'Café De Muze',

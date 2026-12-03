@@ -18,6 +18,9 @@ return new class extends Migration
             $table->boolean('is_private')->default(true);
             $table->string('bio', 160)->nullable();
             $table->string('avatar_path')->nullable();
+            $table->text('ics_url')->nullable();
+            $table->timestamp('ics_synced_at')->nullable();
+            $table->string('ics_error')->nullable();
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
