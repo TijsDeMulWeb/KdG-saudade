@@ -20,6 +20,31 @@
         @endforeach
     </ul>
 
+    <section class="mt-8">
+        <flux:heading size="lg" level="2" class="font-display">{{ __('Suggested for you') }}</flux:heading>
+
+        @cannot('hidePromotions', App\Models\User::class)
+            <flux:text class="mt-1 text-sm">{{ __('Promoted means the venue pays to rank higher.') }}</flux:text>
+        @endcannot
+
+        @if (auth()->user()->homeArea() === null)
+            <flux:text class="mt-1 text-sm">
+                <flux:link :href="route('homeArea.edit')" wire:navigate>{{ __('Set your home area') }}</flux:link>
+                {{ __('to get places closer by.') }}
+            </flux:text>
+        @endif
+
+        <ol class="mt-3 space-y-3">
+            @forelse ($suggestions as $suggestion)
+                <li>
+                    <x-suggestion.card :suggestion="$suggestion" />
+                </li>
+            @empty
+                <li><flux:text>{{ __('No plan fits yet. Check that you marked some free time.') }}</flux:text></li>
+            @endforelse
+        </ol>
+    </section>
+
     <div class="mt-8">
         <livewire:availability.group-grid :group="$group" />
     </div>

@@ -6,6 +6,7 @@ namespace App\Enums;
 enum PlanFeature: string
 {
     case Promotion = 'be promoted';
+    case StrongPromotion = 'be promoted strongly';
     case BasicStats = 'view basic stats';
     case ExtendedStats = 'view extended stats';
     case FeaturedOnMap = 'be featured on the map';
@@ -16,6 +17,7 @@ enum PlanFeature: string
     {
         return match ($this) {
             self::Promotion => __('Boosted in suggestions, with a "Promoted" label'),
+            self::StrongPromotion => __('Twice the boost in suggestions'),
             self::BasicStats => __('Statistics: shown, invited and accepted'),
             self::ExtendedStats => __('Statistics per day and per age group, with conversion'),
             self::FeaturedOnMap => __('Featured pin on the discovery map'),

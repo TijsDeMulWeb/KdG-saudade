@@ -8,6 +8,7 @@ use App\Http\Controllers\FollowRequestsController;
 use App\Http\Controllers\FollowsController;
 use App\Http\Controllers\GroupMembershipsController;
 use App\Http\Controllers\GroupsController;
+use App\Http\Controllers\HomeAreaController;
 use App\Http\Controllers\IdeasController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PeopleController;
@@ -91,6 +92,16 @@ Route::middleware('auth')->group(function () {
         ->name('plans.index');
 
     Route::put('plans/subscription', [SubscriptionsController::class, 'update'])->name('subscriptions.update');
+
+    Route::get('home-area', [HomeAreaController::class, 'edit'])
+        ->can('manageHomeArea', User::class)
+        ->name('homeArea.edit');
+
+    Route::put('home-area', [HomeAreaController::class, 'update'])->name('homeArea.update');
+
+    Route::delete('home-area', [HomeAreaController::class, 'destroy'])
+        ->can('manageHomeArea', User::class)
+        ->name('homeArea.destroy');
 
     Route::get('availability', [AvailabilityController::class, 'index'])
         ->can('manageAvailability', User::class)

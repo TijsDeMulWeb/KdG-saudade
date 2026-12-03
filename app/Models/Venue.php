@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Suggestions\Coordinates;
 use Database\Factories\VenueFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -67,6 +68,11 @@ class Venue extends Model
     public function events(): HasMany
     {
         return $this->hasMany(Event::class);
+    }
+
+    public function location(): Coordinates
+    {
+        return new Coordinates($this->latitude, $this->longitude);
     }
 
     public function hasRoomForPhotos(): bool

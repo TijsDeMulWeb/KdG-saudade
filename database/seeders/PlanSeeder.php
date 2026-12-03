@@ -26,6 +26,7 @@ class PlanSeeder extends Seeder
             ]],
             'venue-plus' => [Plan::VENUE, 'Plus', 8995, [
                 PlanFeature::Promotion,
+                PlanFeature::StrongPromotion,
                 PlanFeature::BasicStats,
                 PlanFeature::ExtendedStats,
                 PlanFeature::FeaturedOnMap,

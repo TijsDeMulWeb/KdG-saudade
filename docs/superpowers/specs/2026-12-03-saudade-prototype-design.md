@@ -112,7 +112,7 @@ For a group, the engine:
 
 1. Finds slots where at least 2 members (the requester included) are green, preferring more members.
 2. Collects candidate events in those slots, plus open venues for the categories the group likes.
-3. Scores each candidate: group preference for the category × share of free members × distance factor (from members' home area) + plan boost (Simple, Plus). Premium users get no boost and no promoted candidates.
+3. Scores each candidate: group preference for the category × share of free members × distance factor (from members' home area) + plan boost (Simple, Plus). For Premium users the boost is ignored and nothing is labelled promoted: paying venues compete on merit only.
 4. Shows the top 3 with an explanation ("4 of 5 are free, the group likes quizzes, 1.2 km away, promoted").
 
 Every shown suggestion logs an impression for venue stats.

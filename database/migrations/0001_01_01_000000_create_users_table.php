@@ -31,6 +31,8 @@ return new class extends Migration
             $table->timestamp('ics_synced_at')->nullable();
             $table->string('ics_error')->nullable();
             $table->timestamp('onboarded_at')->nullable();
+            $table->decimal('home_latitude', 8, 2)->nullable();
+            $table->decimal('home_longitude', 8, 2)->nullable();
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Suggestions\Coordinates;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -34,6 +35,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $ics_synced_at
  * @property string|null $ics_error
  * @property Carbon|null $onboarded_at
+ * @property float|null $home_latitude
+ * @property float|null $home_longitude
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
@@ -45,7 +48,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'username', 'email', 'password', 'is_private', 'bio', 'avatar_path'])]
-#[Hidden(['ics_url', 'password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Hidden(['home_latitude', 'home_longitude', 'ics_url', 'password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
@@ -147,6 +150,24 @@ class User extends Authenticatable implements PasskeyUser
     public function venue(): HasOne
     {
         return $this->hasOne(Venue::class);
+    }
+
+    public function homeArea(): ?Coordinates
+    {
+        if ($this->home_latitude === null || $this->home_longitude === null) {
+            return null;
+        }
+
+        return new Coordinates($this->home_latitude, $this->home_longitude);
+    }
+
+    /** Only stored to two decimals (about a kilometre), so it never points at a front door. */
+    public function setHomeArea(?Coordinates $home): void
+    {
+        $this->forceFill([
+            'home_latitude' => $home ? round($home->latitude, 2) : null,
+            'home_longitude' => $home ? round($home->longitude, 2) : null,
+        ])->save();
     }
 
     public function needsOnboarding(): bool
@@ -263,6 +284,8 @@ class User extends Authenticatable implements PasskeyUser
             'ics_url' => 'encrypted',
             'ics_synced_at' => 'datetime',
             'onboarded_at' => 'datetime',
+            'home_latitude' => 'float',
+            'home_longitude' => 'float',
         ];
     }
 

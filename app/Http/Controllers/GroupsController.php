@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Suggestions\LogImpressionsAction;
+use App\Actions\Suggestions\SuggestPlansAction;
 use App\Http\Requests\StoreGroupRequest;
 use App\Http\Requests\UpdateGroupRequest;
 use App\Models\Group;
@@ -40,11 +42,20 @@ class GroupsController extends Controller
             ->with('status', __('Group created.'));
     }
 
-    public function show(Group $group): View
-    {
+    public function show(
+        Request $request,
+        Group $group,
+        SuggestPlansAction $suggestPlans,
+        LogImpressionsAction $logImpressions,
+    ): View {
+        $suggestions = $suggestPlans->execute($group, $request->user());
+
+        $logImpressions->execute($group, $request->user(), $suggestions);
+
         return view('groups.show', [
             'group' => $group,
             'members' => $group->members()->orderBy('name')->get(),
+            'suggestions' => $suggestions,
         ]);
     }
 

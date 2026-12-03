@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PlanFeature;
+use Carbon\CarbonInterface;
 use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -69,6 +70,13 @@ class Event extends Model
     protected function upcoming(Builder $query): void
     {
         $query->where('ends_at', '>', now())->orderBy('starts_at');
+    }
+
+    /** @param Builder<Event> $query */
+    #[Scope]
+    protected function startingBetween(Builder $query, CarbonInterface $from, CarbonInterface $until): void
+    {
+        $query->where('starts_at', '>', $from)->where('starts_at', '<', $until);
     }
 
     /** @param Builder<Event> $query */
