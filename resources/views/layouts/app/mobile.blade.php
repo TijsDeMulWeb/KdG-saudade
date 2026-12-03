@@ -30,7 +30,7 @@
                 <x-bottom-nav-item
                     icon="users"
                     :href="route('people.index')"
-                    :current="request()->routeIs('people.index') || (request()->routeIs('people.show') && ! request()->is('u/'.auth()->user()->username))"
+                    :current="request()->routeIs('people.index') || (request()->routeIs('people.show') && ! request()->is(auth()->user()->username))"
                     :count="auth()->user()->receivedFollows()->pending()->count()"
                 >
                     {{ __('People') }}
@@ -38,7 +38,7 @@
                 <x-bottom-nav-item
                     icon="user-circle"
                     :href="route('people.show', auth()->user()->username)"
-                    :current="request()->routeIs('profile.*', 'security.*', 'appearance.*') || request()->is('u/'.auth()->user()->username)"
+                    :current="request()->routeIs('profile.*', 'security.*', 'appearance.*') || request()->is(auth()->user()->username)"
                 >
                     {{ __('Profile') }}
                 </x-bottom-nav-item>

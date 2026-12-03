@@ -46,11 +46,11 @@ it('never lists venues or yourself', function () {
 });
 
 it('keeps admins out of the search and unfollowable', function () {
-    $admin = User::factory()->admin()->create(['name' => 'Admin', 'username' => 'admin']);
+    $admin = User::factory()->admin()->create(['name' => 'Admin', 'username' => 'beheerder']);
 
     Livewire::test('people.search')
-        ->set('search', 'admin')
-        ->assertDontSee('@admin');
+        ->set('search', 'beheer')
+        ->assertDontSee('@beheerder');
 
     $this->post(route('follows.store', $admin))->assertForbidden();
 });

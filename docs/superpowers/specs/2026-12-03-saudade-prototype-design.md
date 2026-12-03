@@ -63,7 +63,7 @@ Registration asks whether you're a person or a venue/organiser. Persons get the 
 
 - People follow each other, as on Instagram. Following a private account needs approval, a public account is followed immediately. Switching to public approves waiting requests.
 - Two people who follow each other are **friends**. Availability, groups and invites only work between friends, so a stranger following a public account never sees when that person is free.
-- The personal invite link is the profile URL (`/u/{username}`) with a follow button. Nobody is connected automatically.
+- The personal invite link is the profile URL (`/{username}`, with reserved words that can't be a username) with a follow button. Nobody is connected automatically.
 - You can unfollow, cancel a request, decline one and remove a follower.
 
 ### Profiles and search

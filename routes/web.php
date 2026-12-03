@@ -29,10 +29,6 @@ Route::middleware('auth')->group(function () {
         ->can('viewApp', User::class)
         ->name('people.search');
 
-    Route::get('u/{user:username}', [PeopleController::class, 'show'])
-        ->can('viewProfile', 'user')
-        ->name('people.show');
-
     Route::post('follows/{user}', [FollowsController::class, 'store'])->name('follows.store');
 
     Route::delete('follows/{follow}', [FollowsController::class, 'destroy'])
@@ -75,3 +71,10 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/settings.php';
+
+// Matches any single path segment, so it has to stay the last route.
+Route::get('{user:username}', [PeopleController::class, 'show'])
+    ->where('user', '[a-z0-9_-]{3,30}')
+    ->middleware('auth')
+    ->can('viewProfile', 'user')
+    ->name('people.show');

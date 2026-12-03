@@ -46,6 +46,7 @@ trait ProfileValidationRules
             'lowercase',
             'min:3',
             'max:30',
+            Rule::notIn(config('usernames.reserved')),
             Rule::unique(User::class)->ignore($userId),
         ];
     }
