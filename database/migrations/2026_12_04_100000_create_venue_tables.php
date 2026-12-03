@@ -8,15 +8,6 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('plans', function (Blueprint $table) {
-            $table->id();
-            $table->string('key')->unique();
-            $table->string('audience');
-            $table->string('name');
-            $table->unsignedInteger('price_in_cents');
-            $table->boolean('allows_group_offers')->default(false);
-        });
-
         Schema::create('venues', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->unique()->constrained()->cascadeOnDelete();

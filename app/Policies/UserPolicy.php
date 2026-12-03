@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\PlanFeature;
 use App\Models\User;
 
 class UserPolicy
@@ -36,6 +37,12 @@ class UserPolicy
         }
 
         return $this->viewProfile($user, $other);
+    }
+
+    /** People on a paid plan see no promoted suggestions or featured map pins. */
+    public function hidePromotions(User $user): bool
+    {
+        return $user->currentPlan()->hasFeature(PlanFeature::HidePromotions);
     }
 
     public function viewVenueDashboard(User $user): bool

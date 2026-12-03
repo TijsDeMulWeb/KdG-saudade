@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PlanFeature;
 use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -60,7 +61,7 @@ class Event extends Model
     /** An offer stays saved when a venue changes plan, but only shows while the plan includes it. */
     public function visibleGroupOffer(): ?string
     {
-        return $this->venue->plan->allows_group_offers ? $this->group_offer : null;
+        return $this->venue->plan->hasFeature(PlanFeature::GroupOffers) ? $this->group_offer : null;
     }
 
     /** @param Builder<Event> $query */

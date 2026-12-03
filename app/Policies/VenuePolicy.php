@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\PlanFeature;
 use App\Models\User;
 use App\Models\Venue;
 
@@ -30,6 +31,6 @@ class VenuePolicy
 
     public function offerGroupDeals(User $user, Venue $venue): bool
     {
-        return $this->update($user, $venue) && $venue->plan->allows_group_offers;
+        return $this->update($user, $venue) && $venue->plan->hasFeature(PlanFeature::GroupOffers);
     }
 }

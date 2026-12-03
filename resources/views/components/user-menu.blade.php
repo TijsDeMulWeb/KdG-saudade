@@ -9,6 +9,12 @@
 
         <flux:menu.separator />
 
+        @can('viewAny', App\Models\Plan::class)
+            <flux:menu.item :href="route('plans.index')" icon="star" wire:navigate>
+                {{ __('Plan: :name', ['name' => auth()->user()->currentPlan()->name]) }}
+            </flux:menu.item>
+        @endcan
+
         <flux:menu.item :href="route('profile.edit')" icon="cog-6-tooth" wire:navigate>
             {{ __('Settings') }}
         </flux:menu.item>

@@ -11,13 +11,16 @@ use App\Http\Controllers\GroupsController;
 use App\Http\Controllers\IdeasController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PeopleController;
+use App\Http\Controllers\PlansController;
 use App\Http\Controllers\RedirectToHomeController;
 use App\Http\Controllers\RefreshCalendarFeedController;
+use App\Http\Controllers\SubscriptionsController;
 use App\Http\Controllers\VenueDashboardController;
 use App\Http\Controllers\VenuePhotosController;
 use App\Http\Controllers\VenuesController;
 use App\Models\Event;
 use App\Models\Group;
+use App\Models\Plan;
 use App\Models\User;
 use App\Models\Venue;
 use Illuminate\Support\Facades\Route;
@@ -82,6 +85,12 @@ Route::middleware('auth')->group(function () {
     Route::get('ideas', [IdeasController::class, 'index'])
         ->can('viewApp', User::class)
         ->name('ideas.index');
+
+    Route::get('plans', [PlansController::class, 'index'])
+        ->can('viewAny', Plan::class)
+        ->name('plans.index');
+
+    Route::put('plans/subscription', [SubscriptionsController::class, 'update'])->name('subscriptions.update');
 
     Route::get('availability', [AvailabilityController::class, 'index'])
         ->can('manageAvailability', User::class)

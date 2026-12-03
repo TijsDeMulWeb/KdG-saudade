@@ -33,7 +33,7 @@ class Venue extends Model
     protected static function booted(): void
     {
         static::creating(function (Venue $venue) {
-            $venue->plan_id ??= Plan::findByKey(Plan::$defaultVenuePlan)->id;
+            $venue->plan_id ??= Plan::findByKey(Plan::defaultKeyFor(Plan::VENUE))->id;
         });
 
         static::deleting(fn (Venue $venue) => $venue->photos->each->delete());

@@ -11,8 +11,17 @@ return new class extends Migration
      */
     public function up(): void
     {
+        Schema::create('plans', function (Blueprint $table) {
+            $table->id();
+            $table->string('key')->unique();
+            $table->string('audience');
+            $table->string('name');
+            $table->unsignedInteger('price_in_cents');
+        });
+
         Schema::create('users', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('plan_id')->nullable()->constrained();
             $table->string('name');
             $table->string('username')->nullable()->unique();
             $table->boolean('is_private')->default(true);

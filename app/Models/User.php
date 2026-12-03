@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -23,6 +24,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 /**
  * @property int $id
+ * @property int|null $plan_id
  * @property string $name
  * @property string|null $username
  * @property bool $is_private
@@ -120,6 +122,25 @@ class User extends Authenticatable implements PasskeyUser
     public function categoryScores(): HasMany
     {
         return $this->hasMany(CategoryScore::class);
+    }
+
+    /** @return BelongsTo<Plan, $this> The plan of a person. Without one they are on the free plan. */
+    public function plan(): BelongsTo
+    {
+        return $this->belongsTo(Plan::class);
+    }
+
+    /** The audience of the plans this account chooses from. */
+    public function planAudience(): string
+    {
+        return $this->can('manage venue') ? Plan::VENUE : Plan::USER;
+    }
+
+    public function currentPlan(): Plan
+    {
+        $plan = $this->planAudience() === Plan::VENUE ? $this->venue?->plan : $this->plan;
+
+        return $plan ?? Plan::findByKey(Plan::defaultKeyFor($this->planAudience()));
     }
 
     /** @return HasOne<Venue, $this> The profile of a venue account. */

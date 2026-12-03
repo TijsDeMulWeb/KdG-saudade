@@ -20,6 +20,9 @@
                 <flux:sidebar.item icon="building-storefront" :href="route('venues.edit')" :current="request()->routeIs('venues.*')" wire:navigate>
                     {{ __('Venue profile') }}
                 </flux:sidebar.item>
+                <flux:sidebar.item icon="star" :href="route('plans.index')" :current="request()->routeIs('plans.*')" wire:navigate>
+                    {{ __('Plan') }}
+                </flux:sidebar.item>
                 <flux:sidebar.item icon="cog-6-tooth" :href="route('profile.edit')" :current="request()->routeIs('profile.*', 'security.*', 'appearance.*')" wire:navigate>
                     {{ __('Settings') }}
                 </flux:sidebar.item>

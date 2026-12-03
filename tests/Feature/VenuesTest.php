@@ -56,8 +56,8 @@ it('creates a venue on the standard plan', function () {
         ->and($venue->categories()->count())->toBe(1);
 
     $this->actingAs($owner)->post(route('venues.store'), venueInput())->assertForbidden();
-    $this->actingAs($owner)->get(route('venues.edit'))->assertOk();
-    $this->actingAs($owner)->get(route('venueDashboard.index'))->assertOk()->assertSee('De Kelder');
+    $this->actingAs($owner->fresh())->get(route('venues.edit'))->assertOk();
+    $this->actingAs($owner->fresh())->get(route('venueDashboard.index'))->assertOk()->assertSee('De Kelder');
 });
 
 it('needs a location and a category', function () {

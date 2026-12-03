@@ -21,7 +21,10 @@
     <flux:input name="group_offer" :label="__('Group offer')" :value="old('group_offer', $event->group_offer)" maxlength="120" :placeholder="__('4+ people: free bitterballen')" />
 @else
     <flux:callout icon="lock-closed">
-        <flux:callout.text>{{ __('Group offers are part of the Plus plan.') }}</flux:callout.text>
+        <flux:callout.text>
+            {{ __('Group offers are part of the Plus plan.') }}
+            <flux:link :href="route('plans.index')" wire:navigate>{{ __('See plans') }}</flux:link>
+        </flux:callout.text>
     </flux:callout>
     <flux:error name="group_offer" />
 @endcan

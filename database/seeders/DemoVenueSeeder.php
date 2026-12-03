@@ -10,7 +10,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
-/** Antwerp venues with events in the coming two weeks. */
+/** Made-up Antwerp venues with events in the coming two weeks. */
 class DemoVenueSeeder extends Seeder
 {
     public function run(): void
@@ -55,10 +55,10 @@ class DemoVenueSeeder extends Seeder
     {
         return [
             [
-                'email' => 'demuze@saudade.test',
-                'name' => 'Café De Muze',
+                'email' => 'vierdeglas@saudade.test',
+                'name' => 'Café Het Vierde Glas',
                 'description' => 'Brown cafe with live music and a weekly quiz.',
-                'address' => 'Melkmarkt 15, 2000 Antwerpen',
+                'address' => 'Saffraanstraat 4, 2000 Antwerpen',
                 'location' => [51.2205, 4.4024],
                 'plan' => 'venue-plus',
                 'categories' => ['quiz', 'live-music'],
