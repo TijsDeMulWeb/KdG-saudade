@@ -3,9 +3,12 @@
 use App\Http\Controllers\AppHomeController;
 use App\Http\Controllers\FollowRequestsController;
 use App\Http\Controllers\FollowsController;
+use App\Http\Controllers\GroupMembershipsController;
+use App\Http\Controllers\GroupsController;
 use App\Http\Controllers\PeopleController;
 use App\Http\Controllers\RedirectToHomeController;
 use App\Http\Controllers\VenueDashboardController;
+use App\Models\Group;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -37,6 +40,34 @@ Route::middleware('auth')->group(function () {
         ->name('follows.destroy');
 
     Route::patch('follow-requests/{follow}', [FollowRequestsController::class, 'update'])->name('followRequests.update');
+
+    Route::get('groups', [GroupsController::class, 'index'])
+        ->can('viewAny', Group::class)
+        ->name('groups.index');
+
+    Route::get('groups/create', [GroupsController::class, 'create'])
+        ->can('create', Group::class)
+        ->name('groups.create');
+
+    Route::post('groups', [GroupsController::class, 'store'])->name('groups.store');
+
+    Route::get('groups/{group}', [GroupsController::class, 'show'])
+        ->can('view', 'group')
+        ->name('groups.show');
+
+    Route::get('groups/{group}/edit', [GroupsController::class, 'edit'])
+        ->can('update', 'group')
+        ->name('groups.edit');
+
+    Route::put('groups/{group}', [GroupsController::class, 'update'])->name('groups.update');
+
+    Route::delete('groups/{group}', [GroupsController::class, 'destroy'])
+        ->can('delete', 'group')
+        ->name('groups.destroy');
+
+    Route::delete('groups/{group}/membership', [GroupMembershipsController::class, 'destroy'])
+        ->can('leave', 'group')
+        ->name('groupMemberships.destroy');
 
     Route::get('venue', [VenueDashboardController::class, 'index'])
         ->can('viewVenueDashboard', User::class)

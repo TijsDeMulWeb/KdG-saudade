@@ -23,6 +23,24 @@ class Follow extends Model
     /** @use HasFactory<FollowFactory> */
     use HasFactory;
 
+    /** Groups only hold friends of their owner, so ending a follow also ends those memberships. */
+    protected static function booted(): void
+    {
+        static::deleted(function (Follow $follow) {
+            if ($follow->isPending()) {
+                return;
+            }
+
+            $follow->removeFromGroups($follow->follower, $follow->followed);
+            $follow->removeFromGroups($follow->followed, $follow->follower);
+        });
+    }
+
+    protected function removeFromGroups(User $member, User $owner): void
+    {
+        $member->groups()->detach($owner->ownedGroups()->pluck('id'));
+    }
+
     /** @return BelongsTo<User, $this> */
     public function follower(): BelongsTo
     {

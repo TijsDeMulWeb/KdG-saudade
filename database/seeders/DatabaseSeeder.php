@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Follow;
+use App\Models\Group;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
@@ -26,6 +27,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->seedFollows($lisa);
+        $this->seedGroups($lisa);
 
         User::factory()->venue()->create([
             'name' => 'Café De Muze',
@@ -51,6 +53,19 @@ class DatabaseSeeder extends Seeder
             foreach ($people as $person) {
                 Follow::factory()->between(User::where('username', $username)->sole(), $person)->accepted()->create();
             }
+        }
+    }
+
+    protected function seedGroups(User $lisa): void
+    {
+        $groups = [
+            'Kot Antwerpen' => ['tom', 'sara', 'jonas', 'amira'],
+            'Climbing crew' => ['sara', 'jonas'],
+        ];
+
+        foreach ($groups as $name => $usernames) {
+            Group::create(['owner_id' => $lisa->id, 'name' => $name])
+                ->syncFriends(User::whereIn('username', $usernames)->pluck('id')->all());
         }
     }
 
