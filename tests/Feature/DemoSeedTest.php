@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Event;
+use App\Models\Game;
 use App\Models\Invite;
 use App\Models\Plan;
 use App\Models\User;
@@ -20,6 +21,7 @@ it('seeds a demo that is ready to show', function () {
         ->and(Event::upcoming()->count())->toBeGreaterThan(12)
         ->and($lisa->can('checkIn', $running))->toBeTrue()
         ->and($lisa->badges)->not->toBeEmpty()
+        ->and($lisa->can('join', Game::open()->sole()))->toBeTrue()
         ->and((new VenueStatistics(Venue::where('name', 'Café Het Vierde Glas')->sole(), 30))->totals())
         ->each->toBeGreaterThan(0);
 
