@@ -10,17 +10,21 @@ use App\Http\Controllers\GroupMembershipsController;
 use App\Http\Controllers\GroupsController;
 use App\Http\Controllers\HomeAreaController;
 use App\Http\Controllers\IdeasController;
+use App\Http\Controllers\InvitesController;
+use App\Http\Controllers\NotificationsController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PeopleController;
 use App\Http\Controllers\PlansController;
 use App\Http\Controllers\RedirectToHomeController;
 use App\Http\Controllers\RefreshCalendarFeedController;
 use App\Http\Controllers\SubscriptionsController;
+use App\Http\Controllers\SuggestionInvitesController;
 use App\Http\Controllers\VenueDashboardController;
 use App\Http\Controllers\VenuePhotosController;
 use App\Http\Controllers\VenuesController;
 use App\Models\Event;
 use App\Models\Group;
+use App\Models\Invite;
 use App\Models\Plan;
 use App\Models\User;
 use App\Models\Venue;
@@ -78,6 +82,30 @@ Route::middleware('auth')->group(function () {
     Route::delete('groups/{group}/membership', [GroupMembershipsController::class, 'destroy'])
         ->can('leave', 'group')
         ->name('groupMemberships.destroy');
+
+    Route::get('groups/{group}/invites/create', [InvitesController::class, 'create'])
+        ->can('create', [Invite::class, 'group'])
+        ->name('invites.create');
+
+    Route::post('groups/{group}/invites', [InvitesController::class, 'store'])->name('invites.store');
+
+    Route::post('groups/{group}/suggestion-invites', [SuggestionInvitesController::class, 'store'])->name('suggestionInvites.store');
+
+    Route::get('invites', [InvitesController::class, 'index'])
+        ->can('viewAny', Invite::class)
+        ->name('invites.index');
+
+    Route::get('invites/{invite}', [InvitesController::class, 'show'])
+        ->can('view', 'invite')
+        ->name('invites.show');
+
+    Route::delete('invites/{invite}', [InvitesController::class, 'destroy'])
+        ->can('delete', 'invite')
+        ->name('invites.destroy');
+
+    Route::get('notifications', [NotificationsController::class, 'index'])
+        ->can('viewApp', User::class)
+        ->name('notifications.index');
 
     Route::get('onboarding', [OnboardingController::class, 'index'])
         ->can('viewApp', User::class)

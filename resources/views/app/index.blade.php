@@ -1,6 +1,20 @@
 <x-layouts::app :title="__('Home')">
     <flux:heading size="xl" level="1" class="font-display">{{ __('Hi :name', ['name' => auth()->user()->name]) }}</flux:heading>
-    <flux:text class="mt-2">{{ __('Your plans with friends will show up here.') }}</flux:text>
+
+    <section class="mt-6">
+        <div class="flex items-baseline justify-between gap-3">
+            <flux:heading size="lg" level="2" class="font-display">{{ __('Your plans') }}</flux:heading>
+            <flux:link :href="route('invites.index')" class="text-sm" wire:navigate>{{ __('All plans') }}</flux:link>
+        </div>
+
+        <ul class="mt-3 space-y-3">
+            @forelse ($invites as $invite)
+                <li><x-invite.card :invite="$invite" /></li>
+            @empty
+                <li><flux:text>{{ __('Nothing planned yet. Open a group to see suggestions.') }}</flux:text></li>
+            @endforelse
+        </ul>
+    </section>
 
     <a href="{{ route('ideas.index') }}" class="mt-6 flex items-center gap-3 rounded-2xl border bg-white p-4 dark:border-zinc-700 dark:bg-zinc-800" wire:navigate>
         <flux:icon.sparkles class="size-8 text-accent" />

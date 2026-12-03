@@ -61,7 +61,10 @@ class User extends Authenticatable implements PasskeyUser
 
     protected static function booted(): void
     {
-        static::deleting(fn (User $user) => $user->venue?->delete());
+        static::deleting(function (User $user) {
+            $user->venue?->delete();
+            $user->organizedInvites->each->delete();
+        });
 
         static::deleted(function (User $user) {
             if ($user->avatar_path) {
@@ -89,6 +92,12 @@ class User extends Authenticatable implements PasskeyUser
     public function ownedGroups(): HasMany
     {
         return $this->hasMany(Group::class, 'owner_id');
+    }
+
+    /** @return HasMany<Invite, $this> */
+    public function organizedInvites(): HasMany
+    {
+        return $this->hasMany(Invite::class, 'organizer_id');
     }
 
     /** @return HasMany<Follow, $this> Follows this user started. */

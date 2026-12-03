@@ -7,6 +7,7 @@ use App\Models\Event;
 use App\Models\TimeSlot;
 use App\Models\User;
 use App\Models\Venue;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -27,6 +28,22 @@ class Suggestion
         public readonly bool $promoted,
         public readonly float $score,
     ) {}
+
+    /** Identifies this plan between showing it and inviting people to it. */
+    public function key(): string
+    {
+        return implode(':', [$this->venue->id, $this->event->id ?? 0, $this->date, $this->slot->key]);
+    }
+
+    public function startsAt(): CarbonInterface
+    {
+        return $this->event->starts_at ?? $this->slot->startsOn($this->date);
+    }
+
+    public function endsAt(): CarbonInterface
+    {
+        return $this->event->ends_at ?? $this->slot->endsOn($this->date);
+    }
 
     public function title(): string
     {

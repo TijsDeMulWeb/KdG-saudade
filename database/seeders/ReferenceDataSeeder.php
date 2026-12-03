@@ -14,6 +14,7 @@ class ReferenceDataSeeder extends Seeder
             AvailabilityLookupSeeder::class,
             IdeaSeeder::class,
             PlanSeeder::class,
+            InviteStatusSeeder::class,
         ]);
     }
 }

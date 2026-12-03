@@ -56,6 +56,7 @@ class GroupsController extends Controller
             'group' => $group,
             'members' => $group->members()->orderBy('name')->get(),
             'suggestions' => $suggestions,
+            'invites' => $group->invites()->upcoming()->forInvitee($request->user())->get(),
         ]);
     }
 

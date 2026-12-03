@@ -1,0 +1,128 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\RsvpStatus;
+use Database\Factories\InviteFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+
+/**
+ * A planned meetup and who was asked to come.
+ *
+ * @property int $id
+ * @property int $organizer_id
+ * @property int|null $group_id
+ * @property int|null $venue_id
+ * @property int|null $event_id
+ * @property int|null $category_id
+ * @property string $title
+ * @property string $location
+ * @property Carbon $starts_at
+ * @property Carbon $ends_at
+ * @property string|null $note
+ * @property bool $suggested
+ * @property bool $promoted
+ * @property-read User $organizer
+ * @property-read Group|null $group
+ * @property-read Venue|null $venue
+ */
+#[Fillable(['group_id', 'venue_id', 'event_id', 'category_id', 'title', 'location', 'starts_at', 'ends_at', 'note', 'suggested', 'promoted'])]
+class Invite extends Model
+{
+    /** @use HasFactory<InviteFactory> */
+    use HasFactory;
+
+    /** @return BelongsTo<User, $this> */
+    public function organizer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'organizer_id');
+    }
+
+    /** @return BelongsTo<Group, $this> */
+    public function group(): BelongsTo
+    {
+        return $this->belongsTo(Group::class);
+    }
+
+    /** @return BelongsTo<Venue, $this> */
+    public function venue(): BelongsTo
+    {
+        return $this->belongsTo(Venue::class);
+    }
+
+    /** @return HasMany<Invitee, $this> */
+    public function invitees(): HasMany
+    {
+        return $this->hasMany(Invitee::class);
+    }
+
+    public function inviteeFor(User $user): ?Invitee
+    {
+        return $this->invitees()->where('user_id', $user->id)->first();
+    }
+
+    public function hasStarted(): bool
+    {
+        return $this->starts_at->lte(now());
+    }
+
+    public function hasEnded(): bool
+    {
+        return $this->ends_at->lte(now());
+    }
+
+    public function periodLabel(): string
+    {
+        $endFormat = $this->ends_at->isSameDay($this->starts_at) ? 'H:i' : 'D j M H:i';
+
+        return $this->starts_at->format('D j M H:i').' to '.$this->ends_at->format($endFormat);
+    }
+
+    /** @param Builder<Invite> $query */
+    #[Scope]
+    protected function forInvitee(Builder $query, User $user): void
+    {
+        $query->whereHas('invitees', fn (Builder $invitees) => $invitees->where('user_id', $user->id));
+    }
+
+    /** @param Builder<Invite> $query */
+    #[Scope]
+    protected function notDeclinedBy(Builder $query, User $user): void
+    {
+        $query->whereHas('invitees', fn (Builder $invitees) => $invitees
+            ->where('user_id', $user->id)
+            ->whereRelation('status', 'key', '!=', RsvpStatus::Declined->value));
+    }
+
+    /** @param Builder<Invite> $query */
+    #[Scope]
+    protected function upcoming(Builder $query): void
+    {
+        $query->where('ends_at', '>', now())->orderBy('starts_at');
+    }
+
+    /** @param Builder<Invite> $query */
+    #[Scope]
+    protected function past(Builder $query): void
+    {
+        $query->where('ends_at', '<=', now())->orderByDesc('starts_at');
+    }
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return [
+            'starts_at' => 'datetime',
+            'ends_at' => 'datetime',
+            'suggested' => 'boolean',
+            'promoted' => 'boolean',
+        ];
+    }
+}

@@ -1,6 +1,7 @@
-@props(['suggestion'])
+@props(['suggestion', 'group'])
 
-<a href="{{ route('venues.show', $suggestion->venue) }}" class="block rounded-2xl border bg-white p-4 dark:border-zinc-700 dark:bg-zinc-800" data-test="suggestion" wire:navigate>
+<div class="rounded-2xl border bg-white p-4 dark:border-zinc-700 dark:bg-zinc-800" data-test="suggestion">
+    <a href="{{ route('venues.show', $suggestion->venue) }}" class="block" wire:navigate>
     <span class="flex gap-3">
         <flux:icon :name="$suggestion->category->icon" class="size-8 shrink-0 text-accent" />
 
@@ -27,4 +28,13 @@
     @if ($suggestion->event?->visibleGroupOffer())
         <span class="mt-2 block text-sm font-medium">{{ $suggestion->event->visibleGroupOffer() }}</span>
     @endif
-</a>
+    </a>
+
+    <form method="POST" action="{{ route('suggestionInvites.store', $group) }}" class="mt-3">
+        @csrf
+        <input type="hidden" name="key" value="{{ $suggestion->key() }}">
+        <flux:button type="submit" variant="primary" icon="paper-airplane" class="w-full">
+            {{ trans_choice('Invite :count free friend|Invite :count free friends', $suggestion->freeMembers->count() - 1) }}
+        </flux:button>
+    </form>
+</div>

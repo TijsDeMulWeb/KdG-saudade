@@ -8,7 +8,10 @@
             <div class="mx-auto flex h-16 max-w-2xl items-center justify-between px-4">
                 <x-app-logo :href="route('dashboard')" wire:navigate />
 
-                <x-user-menu />
+                <div class="flex items-center gap-2">
+                    <x-invite.bell />
+                    <x-user-menu />
+                </div>
             </div>
         </header>
 

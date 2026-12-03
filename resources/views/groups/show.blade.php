@@ -21,6 +21,21 @@
     </ul>
 
     <section class="mt-8">
+        <div class="flex items-center justify-between gap-3">
+            <flux:heading size="lg" level="2" class="font-display">{{ __('Plans') }}</flux:heading>
+            <flux:button size="sm" icon="plus" :href="route('invites.create', $group)" wire:navigate>{{ __('Own plan') }}</flux:button>
+        </div>
+
+        <ul class="mt-3 space-y-3">
+            @forelse ($invites as $invite)
+                <li><x-invite.card :invite="$invite" /></li>
+            @empty
+                <li><flux:text>{{ __('No plans yet.') }}</flux:text></li>
+            @endforelse
+        </ul>
+    </section>
+
+    <section class="mt-8">
         <flux:heading size="lg" level="2" class="font-display">{{ __('Suggested for you') }}</flux:heading>
 
         @cannot('hidePromotions', App\Models\User::class)
@@ -37,7 +52,7 @@
         <ol class="mt-3 space-y-3">
             @forelse ($suggestions as $suggestion)
                 <li>
-                    <x-suggestion.card :suggestion="$suggestion" />
+                    <x-suggestion.card :suggestion="$suggestion" :group="$group" />
                 </li>
             @empty
                 <li><flux:text>{{ __('No plan fits yet. Check that you marked some free time.') }}</flux:text></li>
