@@ -63,7 +63,9 @@ class User extends Authenticatable implements PasskeyUser
     {
         static::deleting(function (User $user) {
             $user->venue?->delete();
-            $user->organizedInvites->each->delete();
+            // Meetups that already happened stay, they are other people's memories too.
+            $user->organizedInvites()->where('starts_at', '>', now())->get()->each->delete();
+            $user->meetupPhotos->each->delete();
         });
 
         static::deleted(function (User $user) {
@@ -98,6 +100,18 @@ class User extends Authenticatable implements PasskeyUser
     public function organizedInvites(): HasMany
     {
         return $this->hasMany(Invite::class, 'organizer_id');
+    }
+
+    /** @return HasMany<MeetupPhoto, $this> */
+    public function meetupPhotos(): HasMany
+    {
+        return $this->hasMany(MeetupPhoto::class);
+    }
+
+    /** @return BelongsToMany<Badge, $this> */
+    public function badges(): BelongsToMany
+    {
+        return $this->belongsToMany(Badge::class)->withTimestamps();
     }
 
     /** @return HasMany<Follow, $this> Follows this user started. */

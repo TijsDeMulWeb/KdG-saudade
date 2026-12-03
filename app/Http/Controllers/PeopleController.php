@@ -30,8 +30,12 @@ class PeopleController extends Controller
 
     public function show(Request $request, User $user): View
     {
+        $showsActivity = $request->user()->can('viewActivity', $user);
+
         return view('people.show', [
             'person' => User::withFollowStateFor($request->user())->findOrFail($user->id),
+            'badges' => $showsActivity ? $user->badges()->orderByPivot('created_at')->get() : collect(),
+            'photos' => $showsActivity ? $user->meetupPhotos()->onProfile()->latest()->limit(30)->get() : collect(),
         ]);
     }
 }

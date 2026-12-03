@@ -33,6 +33,21 @@ class InvitePolicy
         return $this->view($user, $invite);
     }
 
+    public function checkIn(User $user, Invite $invite): bool
+    {
+        if (! $invite->isHappening() || ! $invite->isOn()) {
+            return false;
+        }
+
+        return $invite->hasAccepted($user) && $invite->inviteeFor($user)?->checked_in_at === null;
+    }
+
+    /** The album opens when the meetup starts, for those who said they'd come. */
+    public function viewAlbum(User $user, Invite $invite): bool
+    {
+        return $invite->hasStarted() && $invite->isOn() && $invite->hasAccepted($user);
+    }
+
     public function delete(User $user, Invite $invite): bool
     {
         return $invite->organizer_id === $user->id && ! $invite->hasStarted();

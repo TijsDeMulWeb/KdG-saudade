@@ -33,6 +33,6 @@ class InviteReceived extends Notification
 
     protected function message(): string
     {
-        return __(':name invites you: :title', ['name' => $this->invite->organizer->name, 'title' => $this->invite->title]);
+        return __(':name invites you: :title', ['name' => $this->invite->organizerName(), 'title' => $this->invite->title]);
     }
 }

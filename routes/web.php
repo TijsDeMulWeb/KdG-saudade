@@ -11,6 +11,7 @@ use App\Http\Controllers\GroupsController;
 use App\Http\Controllers\HomeAreaController;
 use App\Http\Controllers\IdeasController;
 use App\Http\Controllers\InvitesController;
+use App\Http\Controllers\MeetupPhotosController;
 use App\Http\Controllers\NotificationsController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PeopleController;
@@ -106,6 +107,14 @@ Route::middleware('auth')->group(function () {
     Route::view('map', 'map.index')
         ->can('viewApp', User::class)
         ->name('map.index');
+
+    Route::post('invites/{invite}/photos', [MeetupPhotosController::class, 'store'])->name('meetupPhotos.store');
+
+    Route::patch('meetup-photos/{meetupPhoto}', [MeetupPhotosController::class, 'update'])->name('meetupPhotos.update');
+
+    Route::delete('meetup-photos/{meetupPhoto}', [MeetupPhotosController::class, 'destroy'])
+        ->can('delete', 'meetupPhoto')
+        ->name('meetupPhotos.destroy');
 
     Route::get('notifications', [NotificationsController::class, 'index'])
         ->can('viewApp', User::class)

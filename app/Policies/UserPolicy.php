@@ -35,6 +35,16 @@ class UserPolicy
         return $other->can('be discoverable');
     }
 
+    /** Badges and photos on a private profile are for followers. */
+    public function viewActivity(User $user, User $other): bool
+    {
+        if ($user->is($other) || ! $other->is_private) {
+            return true;
+        }
+
+        return $user->sentFollows()->accepted()->where('followed_id', $other->id)->exists();
+    }
+
     public function follow(User $user, User $other): bool
     {
         if ($user->is($other)) {

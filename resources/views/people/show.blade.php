@@ -35,4 +35,7 @@
             @endif
         @endif
     </div>
+
+    <x-profile.badges :badges="$badges" />
+    <x-profile.photos :photos="$photos" :person="$person" />
 </x-layouts::app>

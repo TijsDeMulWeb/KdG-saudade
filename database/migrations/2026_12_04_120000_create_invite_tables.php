@@ -16,7 +16,7 @@ return new class extends Migration
 
         Schema::create('invites', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('organizer_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignId('organizer_id')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('group_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('venue_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('event_id')->nullable()->constrained()->nullOnDelete();
@@ -37,6 +37,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('invite_status_id')->constrained();
             $table->timestamp('responded_at')->nullable();
+            $table->timestamp('checked_in_at')->nullable();
             $table->timestamps();
 
             $table->unique(['invite_id', 'user_id']);

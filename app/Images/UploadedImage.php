@@ -33,6 +33,24 @@ class UploadedImage
         return imagerotate($image, $angle, 0) ?: $image;
     }
 
+    /** Shrinks to fit within a square and flattens transparency onto white. */
+    public static function fit(GdImage $image, int $maximumSide): GdImage
+    {
+        $width = imagesx($image);
+        $height = imagesy($image);
+        $scale = min(1, $maximumSide / max($width, $height));
+
+        $targetWidth = max(1, (int) round($width * $scale));
+        $targetHeight = max(1, (int) round($height * $scale));
+
+        $target = imagecreatetruecolor($targetWidth, $targetHeight);
+
+        imagefill($target, 0, 0, (int) imagecolorallocate($target, 255, 255, 255));
+        imagecopyresampled($target, $image, 0, 0, 0, 0, $targetWidth, $targetHeight, $width, $height);
+
+        return $target;
+    }
+
     /** Re-encoding as JPEG also drops metadata such as the GPS location. */
     public static function toJpeg(GdImage $image): string
     {

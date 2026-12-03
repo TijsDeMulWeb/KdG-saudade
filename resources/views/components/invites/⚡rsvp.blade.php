@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Invites\CheckInAction;
 use App\Actions\Invites\RespondToInviteAction;
 use App\Enums\RsvpStatus;
 use App\Models\Invite;
@@ -20,6 +21,15 @@ new class extends Component {
     public function decline(RespondToInviteAction $respond): void
     {
         $this->respond($respond, RsvpStatus::Declined);
+    }
+
+    public function checkIn(CheckInAction $checkIn): void
+    {
+        $this->authorize('checkIn', $this->invite);
+
+        $checkIn->execute($this->invite, auth()->user());
+
+        unset($this->invitees, $this->answer);
     }
 
     #[Computed]
@@ -57,6 +67,10 @@ new class extends Component {
         </div>
     @endcan
 
+    @can('checkIn', $invite)
+        <flux:button wire:click="checkIn" variant="primary" icon="map-pin" class="mt-3 w-full">{{ __('Check in') }}</flux:button>
+    @endcan
+
     <flux:heading size="lg" level="2" class="mt-6 font-display">
         {{ __(':count coming', ['count' => $this->invitees->filter(fn ($invitee) => $invitee->rsvp() === App\Enums\RsvpStatus::Accepted)->count()]) }}
     </flux:heading>
@@ -66,6 +80,10 @@ new class extends Component {
             <li wire:key="invitee-{{ $invitee->id }}" class="flex items-center gap-3">
                 <x-user-avatar :user="$invitee->user" />
                 <span class="flex-1">{{ $invitee->user->is(auth()->user()) ? __('You') : $invitee->user->name }}</span>
+                @if ($invitee->checked_in_at)
+                    <flux:icon.map-pin variant="mini" class="text-accent" />
+                    <span class="sr-only">{{ __('Checked in') }}</span>
+                @endif
                 <flux:badge :color="match ($invitee->rsvp()) { App\Enums\RsvpStatus::Accepted => 'green', App\Enums\RsvpStatus::Declined => 'red', default => 'zinc' }">
                     {{ $invitee->rsvp()->label() }}
                 </flux:badge>

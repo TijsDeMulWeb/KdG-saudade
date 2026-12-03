@@ -16,11 +16,12 @@ use Illuminate\Support\Carbon;
  * @property int $user_id
  * @property int $invite_status_id
  * @property Carbon|null $responded_at
+ * @property Carbon|null $checked_in_at
  * @property-read Invite $invite
  * @property-read User $user
  * @property-read InviteStatus $status
  */
-#[Fillable(['user_id', 'invite_status_id', 'responded_at'])]
+#[Fillable(['user_id', 'invite_status_id', 'responded_at', 'checked_in_at'])]
 class Invitee extends Model
 {
     /** @return BelongsTo<Invite, $this> */
@@ -53,9 +54,16 @@ class Invitee extends Model
         $query->whereRelation('status', 'key', $status->value);
     }
 
+    /** @param Builder<Invitee> $query */
+    #[Scope]
+    protected function checkedIn(Builder $query): void
+    {
+        $query->whereNotNull('checked_in_at');
+    }
+
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['responded_at' => 'datetime'];
+        return ['responded_at' => 'datetime', 'checked_in_at' => 'datetime'];
     }
 }

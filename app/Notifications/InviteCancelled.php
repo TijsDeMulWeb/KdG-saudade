@@ -13,7 +13,7 @@ class InviteCancelled extends Notification
     public function __construct(Invite $invite)
     {
         $this->message = __(':name cancelled :title (:period)', [
-            'name' => $invite->organizer->name,
+            'name' => $invite->organizerName(),
             'title' => $invite->title,
             'period' => $invite->periodLabel(),
         ]);

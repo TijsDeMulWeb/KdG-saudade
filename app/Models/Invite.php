@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
  * A planned meetup and who was asked to come.
  *
  * @property int $id
- * @property int $organizer_id
+ * @property int|null $organizer_id
  * @property int|null $group_id
  * @property int|null $venue_id
  * @property int|null $event_id
@@ -29,7 +29,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $note
  * @property bool $suggested
  * @property bool $promoted
- * @property-read User $organizer
+ * @property-read User|null $organizer
  * @property-read Group|null $group
  * @property-read Venue|null $venue
  */
@@ -38,6 +38,48 @@ class Invite extends Model
 {
     /** @use HasFactory<InviteFactory> */
     use HasFactory;
+
+    public static int $minimumToMeet = 2;
+
+    protected static function booted(): void
+    {
+        static::deleting(fn (Invite $invite) => $invite->photos->each->delete());
+    }
+
+    /** @return HasMany<MeetupPhoto, $this> */
+    public function photos(): HasMany
+    {
+        return $this->hasMany(MeetupPhoto::class);
+    }
+
+    public function organizerName(): string
+    {
+        return $this->organizer->name ?? __('Someone who left');
+    }
+
+    public function isHappening(): bool
+    {
+        return $this->hasStarted() && ! $this->hasEnded();
+    }
+
+    public function hasAccepted(User $user): bool
+    {
+        return $this->invitees()->where('user_id', $user->id)->withStatus(RsvpStatus::Accepted)->exists();
+    }
+
+    /** It only counts as a meetup once somebody joins the organizer. */
+    public function isOn(): bool
+    {
+        return $this->invitees()->withStatus(RsvpStatus::Accepted)->count() >= self::$minimumToMeet;
+    }
+
+    /** @param Builder<Invite> $query */
+    #[Scope]
+    protected function confirmed(Builder $query): void
+    {
+        $query->whereHas('invitees', fn (Builder $invitees) => $invitees
+            ->whereRelation('status', 'key', RsvpStatus::Accepted->value), '>=', self::$minimumToMeet);
+    }
 
     /** @return BelongsTo<User, $this> */
     public function organizer(): BelongsTo

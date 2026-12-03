@@ -11,7 +11,7 @@
     @endif
 
     <flux:text class="mt-1">
-        {{ __('Planned by :name', ['name' => $invite->organizer->name]) }}
+        {{ __('Planned by :name', ['name' => $invite->organizerName()]) }}
         @if ($invite->group)
             {{ __('for') }} <flux:link :href="route('groups.show', $invite->group)" wire:navigate>{{ $invite->group->name }}</flux:link>
         @endif
@@ -24,6 +24,10 @@
     <div class="mt-6">
         <livewire:invites.rsvp :invite="$invite" />
     </div>
+
+    @can('viewAlbum', $invite)
+        <x-album.gallery :invite="$invite" />
+    @endcan
 
     @can('delete', $invite)
         <form method="POST" action="{{ route('invites.destroy', $invite) }}" class="mt-8" onsubmit="return confirm(@js(__('Cancel this plan? Everyone gets a message.')))">

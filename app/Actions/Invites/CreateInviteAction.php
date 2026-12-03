@@ -3,6 +3,7 @@
 namespace App\Actions\Invites;
 
 use App\Enums\RsvpStatus;
+use App\Events\InviteCreated;
 use App\Models\Invite;
 use App\Models\User;
 use App\Notifications\InviteReceived;
@@ -35,6 +36,8 @@ class CreateInviteAction
         }
 
         Notification::send($guests, new InviteReceived($invite));
+
+        InviteCreated::dispatch($invite);
 
         return $invite;
     }
