@@ -1,18 +1,23 @@
 <?php
 
+use App\Actions\Profile\UpdateAvatarAction;
 use App\Concerns\ProfileValidationRules;
 use App\Models\User;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
 
 new #[Title('Profile settings')] class extends Component {
     use ProfileValidationRules;
+    use WithFileUploads;
 
     public string $name = '';
     public string $email = '';
@@ -20,6 +25,10 @@ new #[Title('Profile settings')] class extends Component {
     public string $username = '';
 
     public bool $isPrivate = true;
+
+    public string $bio = '';
+
+    public ?TemporaryUploadedFile $photo = null;
 
     /**
      * Mount the component.
@@ -30,12 +39,13 @@ new #[Title('Profile settings')] class extends Component {
         $this->email = Auth::user()->email;
         $this->username = Auth::user()->username ?? '';
         $this->isPrivate = Auth::user()->is_private;
+        $this->bio = Auth::user()->bio ?? '';
     }
 
     /**
      * Update the profile information for the currently authenticated user.
      */
-    public function updateProfileInformation(): void
+    public function updateProfileInformation(UpdateAvatarAction $updateAvatar): void
     {
         $user = Auth::user();
 
@@ -49,11 +59,13 @@ new #[Title('Profile settings')] class extends Component {
             $this->username = Str::lower($this->username);
 
             $rules['username'] = $this->usernameRules($user->id);
+            $rules['bio'] = $this->bioRules();
+            $rules['photo'] = $this->photoRules();
         }
 
         $validated = $this->validate($rules);
 
-        $user->fill($validated);
+        $user->fill(collect($validated)->except('photo')->all());
 
         if ($this->usesUsername) {
             $user->is_private = $this->isPrivate;
@@ -65,11 +77,39 @@ new #[Title('Profile settings')] class extends Component {
 
         $user->save();
 
+        if ($this->usesUsername) {
+            if ($this->photo) {
+                $updateAvatar->execute($user, $this->photo);
+
+                $this->reset('photo');
+            }
+        }
+
         if (! $user->is_private) {
             $user->receivedFollows()->pending()->update(['accepted_at' => now()]);
         }
 
         Flux::toast(variant: 'success', text: __('Profile updated.'));
+    }
+
+    public function updatedPhoto(): void
+    {
+        $this->validateOnly('photo', ['photo' => $this->photoRules()]);
+    }
+
+    public function removePhoto(): void
+    {
+        $user = Auth::user();
+
+        $this->reset('photo');
+
+        if (! $user->avatar_path) {
+            return;
+        }
+
+        Storage::disk('public')->delete($user->avatar_path);
+
+        $user->update(['avatar_path' => null]);
     }
 
     /**
@@ -115,12 +155,33 @@ new #[Title('Profile settings')] class extends Component {
 
     <flux:heading level="2" class="sr-only">{{ __('Profile settings') }}</flux:heading>
 
-    <x-pages::settings.layout :heading="__('Profile')" :subheading="__('Update your name and email address')">
+    <x-pages::settings.layout :heading="__('Profile')" :subheading="__('How others see you')">
         <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
+            @if ($this->usesUsername)
+                <div class="flex items-center gap-4">
+                    @if ($photo && ! $errors->has('photo'))
+                        <flux:avatar size="xl" :src="$photo->temporaryUrl()" :alt="__('New profile photo')" />
+                    @else
+                        <x-user-avatar :user="auth()->user()" size="xl" />
+                    @endif
+
+                    <div class="min-w-0 flex-1">
+                        <flux:input type="file" wire:model="photo" accept="image/jpeg,image/png,image/webp" :label="__('Profile photo')" />
+                        <flux:text class="mt-1" wire:loading wire:target="photo">{{ __('Uploading...') }}</flux:text>
+
+                        @if (auth()->user()->avatar_path)
+                            <flux:button size="sm" variant="ghost" class="mt-2" wire:click="removePhoto">{{ __('Remove photo') }}</flux:button>
+                        @endif
+                    </div>
+                </div>
+            @endif
+
             <flux:input wire:model="name" :label="__('Name')" type="text" required autofocus autocomplete="name" />
 
             @if ($this->usesUsername)
                 <flux:input wire:model="username" :label="__('Username')" type="text" required autocapitalize="none" />
+
+                <flux:textarea wire:model="bio" :label="__('Bio')" rows="3" maxlength="160" :placeholder="__('What do you like doing with friends?')" />
 
                 <flux:switch
                     wire:model="isPrivate"

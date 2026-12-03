@@ -16,6 +16,8 @@ return new class extends Migration
             $table->string('name');
             $table->string('username')->nullable()->unique();
             $table->boolean('is_private')->default(true);
+            $table->string('bio', 160)->nullable();
+            $table->string('avatar_path')->nullable();
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');

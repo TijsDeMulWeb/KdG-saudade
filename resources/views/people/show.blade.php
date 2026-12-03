@@ -2,12 +2,16 @@
     <x-flash-status />
 
     <div class="flex flex-col items-center gap-3 pt-6 text-center">
-        <flux:avatar size="xl" :name="$person->name" :initials="$person->initials()" />
+        <x-user-avatar :user="$person" size="xl" class="size-28! text-2xl!" />
 
         <div>
             <flux:heading size="xl" level="1" class="font-display">{{ $person->name }}</flux:heading>
             <flux:text>{{ '@'.$person->username }}</flux:text>
         </div>
+
+        @if($person->bio)
+            <p class="max-w-sm text-pretty whitespace-pre-line">{{ $person->bio }}</p>
+        @endif
 
         @if($person->is(auth()->user()))
             <flux:button :href="route('profile.edit')" wire:navigate>{{ __('Edit profile') }}</flux:button>

@@ -10,6 +10,7 @@ Requires Laravel Herd.
 composer setup
 herd link saudade && herd secure saudade
 php artisan migrate:fresh --seed
+php artisan storage:link
 ```
 
 Open https://saudade.test.

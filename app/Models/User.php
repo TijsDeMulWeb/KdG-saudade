@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
@@ -23,6 +24,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $name
  * @property string|null $username
  * @property bool $is_private
+ * @property string|null $bio
+ * @property string|null $avatar_path
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
@@ -33,7 +36,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'username', 'email', 'password', 'is_private'])]
+#[Fillable(['name', 'username', 'email', 'password', 'is_private', 'bio', 'avatar_path'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements PasskeyUser
 {
@@ -44,6 +47,24 @@ class User extends Authenticatable implements PasskeyUser
     use Notifiable;
     use PasskeyAuthenticatable;
     use TwoFactorAuthenticatable;
+
+    protected static function booted(): void
+    {
+        static::deleted(function (User $user) {
+            if ($user->avatar_path) {
+                Storage::disk('public')->delete($user->avatar_path);
+            }
+        });
+    }
+
+    public function avatarUrl(): ?string
+    {
+        if (! $this->avatar_path) {
+            return null;
+        }
+
+        return Storage::disk('public')->url($this->avatar_path);
+    }
 
     /** @return HasMany<Follow, $this> Follows this user started. */
     public function sentFollows(): HasMany
@@ -93,6 +114,41 @@ class User extends Authenticatable implements PasskeyUser
     protected function friendsOf(Builder $query, User $user): void
     {
         $query->followedBy($user)->followersOf($user);
+    }
+
+    /**
+     * Matches the start of a username or any part of a name.
+     *
+     * @param  Builder<User>  $query
+     */
+    #[Scope]
+    protected function matching(Builder $query, string $term): void
+    {
+        $query->where(function (Builder $query) use ($term) {
+            $query
+                ->where('username', 'like', "{$term}%")
+                ->orWhere('name', 'like', "%{$term}%");
+        });
+    }
+
+    /**
+     * People followed by those the viewer follows, whom the viewer does not follow yet.
+     *
+     * @param  Builder<User>  $query
+     */
+    #[Scope]
+    protected function suggestedFor(Builder $query, User $viewer): void
+    {
+        $followedIds = $viewer->sentFollows()->accepted()->pluck('followed_id');
+
+        $fromPeopleTheViewerFollows = fn (Builder $follows) => $follows->whereNotNull('accepted_at')->whereIn('follower_id', $followedIds);
+
+        $query
+            ->whereKeyNot($viewer->id)
+            ->whereDoesntHave('receivedFollows', fn (Builder $follows) => $follows->where('follower_id', $viewer->id))
+            ->whereHas('receivedFollows', $fromPeopleTheViewerFollows)
+            ->withCount(['receivedFollows as shared_connections_count' => $fromPeopleTheViewerFollows])
+            ->orderByDesc('shared_connections_count');
     }
 
     /** @param Builder<User> $query */

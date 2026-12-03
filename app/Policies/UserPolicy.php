@@ -17,7 +17,11 @@ class UserPolicy
             return false;
         }
 
-        return $this->viewApp($other);
+        if ($user->is($other)) {
+            return true;
+        }
+
+        return $other->can('be discoverable');
     }
 
     public function follow(User $user, User $other): bool

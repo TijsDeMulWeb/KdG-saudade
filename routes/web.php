@@ -5,7 +5,6 @@ use App\Http\Controllers\FollowRequestsController;
 use App\Http\Controllers\FollowsController;
 use App\Http\Controllers\PeopleController;
 use App\Http\Controllers\RedirectToHomeController;
-use App\Http\Controllers\SearchPeopleController;
 use App\Http\Controllers\VenueDashboardController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
@@ -23,7 +22,9 @@ Route::middleware('auth')->group(function () {
         ->can('viewApp', User::class)
         ->name('people.index');
 
-    Route::get('search', SearchPeopleController::class)->name('people.search');
+    Route::view('search', 'people.search')
+        ->can('viewApp', User::class)
+        ->name('people.search');
 
     Route::get('u/{user:username}', [PeopleController::class, 'show'])
         ->can('viewProfile', 'user')

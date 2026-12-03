@@ -14,7 +14,7 @@ class RolesAndPermissionsSeeder extends Seeder
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $rolePermissions = [
-            'user' => ['use app'],
+            'user' => ['use app', 'be discoverable'],
             'venue' => ['manage venue'],
             'admin' => ['use app', 'access admin panel'],
         ];

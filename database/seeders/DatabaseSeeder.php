@@ -44,7 +44,14 @@ class DatabaseSeeder extends Seeder
 
         Follow::factory()->between($this->createPerson('Noah Claes'), $lisa)->create();
 
-        $this->createPerson('Elif Demir', isPrivate: false);
+        $elif = $this->createPerson('Elif Demir', isPrivate: false);
+        $mila = $this->createPerson('Mila Peeters');
+
+        foreach (['tom' => [$elif], 'sara' => [$elif, $mila], 'jonas' => [$mila]] as $username => $people) {
+            foreach ($people as $person) {
+                Follow::factory()->between(User::where('username', $username)->sole(), $person)->accepted()->create();
+            }
+        }
     }
 
     protected function createPerson(string $name, bool $isPrivate = true): User

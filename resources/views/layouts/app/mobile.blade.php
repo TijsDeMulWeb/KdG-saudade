@@ -21,15 +21,22 @@
                 <x-bottom-nav-item icon="home" :href="route('app.index')" :current="request()->routeIs('app.*')">
                     {{ __('Home') }}
                 </x-bottom-nav-item>
+                <x-bottom-nav-item icon="magnifying-glass" :href="route('people.search')" :current="request()->routeIs('people.search')">
+                    {{ __('Search') }}
+                </x-bottom-nav-item>
                 <x-bottom-nav-item
                     icon="users"
                     :href="route('people.index')"
-                    :current="request()->routeIs('people.*')"
+                    :current="request()->routeIs('people.index') || (request()->routeIs('people.show') && ! request()->is('u/'.auth()->user()->username))"
                     :count="auth()->user()->receivedFollows()->pending()->count()"
                 >
                     {{ __('People') }}
                 </x-bottom-nav-item>
-                <x-bottom-nav-item icon="user-circle" :href="route('profile.edit')" :current="request()->routeIs('profile.*', 'security.*', 'appearance.*')">
+                <x-bottom-nav-item
+                    icon="user-circle"
+                    :href="route('people.show', auth()->user()->username)"
+                    :current="request()->routeIs('profile.*', 'security.*', 'appearance.*') || request()->is('u/'.auth()->user()->username)"
+                >
                     {{ __('Profile') }}
                 </x-bottom-nav-item>
             </div>

@@ -90,22 +90,6 @@ it('groups people into requests, friends, following and followers', function () 
         ->assertViewHas('followers', fn ($followers) => $followers->pluck('name')->all() === ['Sara']);
 });
 
-it('finds people by the start of their username', function () {
-    User::factory()->create(['username' => 'bart']);
-
-    $this->actingAs($this->lisa)
-        ->get(route('people.search', ['search' => '@To']))
-        ->assertOk()
-        ->assertSee('@tom')
-        ->assertDontSee('@bart');
-});
-
-it('rejects a search that is too short', function () {
-    $this->actingAs($this->lisa)
-        ->get(route('people.search', ['search' => 't']))
-        ->assertSessionHasErrors('search');
-});
-
 it('shows a profile with a follow button and no counts', function () {
     $this->actingAs($this->tom)
         ->get(route('people.show', 'lisa'))

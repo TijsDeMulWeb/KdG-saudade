@@ -1,12 +1,7 @@
 <x-layouts::app :title="__('People')">
     <x-flash-status />
 
-    <div class="flex items-center justify-between gap-4">
-        <flux:heading size="xl" level="1" class="font-display">{{ __('People') }}</flux:heading>
-        <flux:button variant="primary" icon="magnifying-glass" :href="route('people.search')" wire:navigate>
-            {{ __('Find people') }}
-        </flux:button>
-    </div>
+    <flux:heading size="xl" level="1" class="font-display">{{ __('People') }}</flux:heading>
 
     @if($followRequests->isNotEmpty())
         <section class="mt-6">
