@@ -1,10 +1,11 @@
 <?php
 
 use App\Http\Controllers\AppHomeController;
-use App\Http\Controllers\FriendLinksController;
-use App\Http\Controllers\FriendRequestsController;
-use App\Http\Controllers\FriendsController;
+use App\Http\Controllers\FollowRequestsController;
+use App\Http\Controllers\FollowsController;
+use App\Http\Controllers\PeopleController;
 use App\Http\Controllers\RedirectToHomeController;
+use App\Http\Controllers\SearchPeopleController;
 use App\Http\Controllers\VenueDashboardController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
@@ -18,29 +19,23 @@ Route::middleware('auth')->group(function () {
         ->can('viewApp', User::class)
         ->name('app.index');
 
-    Route::get('friends', [FriendsController::class, 'index'])
+    Route::get('people', [PeopleController::class, 'index'])
         ->can('viewApp', User::class)
-        ->name('friends.index');
+        ->name('people.index');
 
-    Route::delete('friends/{user}', [FriendsController::class, 'destroy'])
-        ->can('unfriend', 'user')
-        ->name('friends.destroy');
+    Route::get('search', SearchPeopleController::class)->name('people.search');
 
-    Route::get('friend-requests/create', [FriendRequestsController::class, 'create'])->name('friendRequests.create');
+    Route::get('u/{user:username}', [PeopleController::class, 'show'])
+        ->can('viewProfile', 'user')
+        ->name('people.show');
 
-    Route::post('friend-requests/{user}', [FriendRequestsController::class, 'store'])->name('friendRequests.store');
+    Route::post('follows/{user}', [FollowsController::class, 'store'])->name('follows.store');
 
-    Route::patch('friend-requests/{friendship}', [FriendRequestsController::class, 'update'])->name('friendRequests.update');
+    Route::delete('follows/{follow}', [FollowsController::class, 'destroy'])
+        ->can('delete', 'follow')
+        ->name('follows.destroy');
 
-    Route::delete('friend-requests/{friendship}', [FriendRequestsController::class, 'destroy'])
-        ->can('delete', 'friendship')
-        ->name('friendRequests.destroy');
-
-    Route::get('invite/{user:friend_code}', [FriendLinksController::class, 'show'])
-        ->can('befriend', 'user')
-        ->name('friendLinks.show');
-
-    Route::post('invite/{user:friend_code}', [FriendLinksController::class, 'store'])->name('friendLinks.store');
+    Route::patch('follow-requests/{follow}', [FollowRequestsController::class, 'update'])->name('followRequests.update');
 
     Route::get('venue', [VenueDashboardController::class, 'index'])
         ->can('viewVenueDashboard', User::class)

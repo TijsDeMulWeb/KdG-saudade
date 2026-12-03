@@ -19,6 +19,8 @@ new #[Title('Profile settings')] class extends Component {
 
     public string $username = '';
 
+    public bool $isPrivate = true;
+
     /**
      * Mount the component.
      */
@@ -27,6 +29,7 @@ new #[Title('Profile settings')] class extends Component {
         $this->name = Auth::user()->name;
         $this->email = Auth::user()->email;
         $this->username = Auth::user()->username ?? '';
+        $this->isPrivate = Auth::user()->is_private;
     }
 
     /**
@@ -52,11 +55,19 @@ new #[Title('Profile settings')] class extends Component {
 
         $user->fill($validated);
 
+        if ($this->usesUsername) {
+            $user->is_private = $this->isPrivate;
+        }
+
         if ($user->isDirty('email')) {
             $user->email_verified_at = null;
         }
 
         $user->save();
+
+        if (! $user->is_private) {
+            $user->receivedFollows()->pending()->update(['accepted_at' => now()]);
+        }
 
         Flux::toast(variant: 'success', text: __('Profile updated.'));
     }
@@ -110,6 +121,12 @@ new #[Title('Profile settings')] class extends Component {
 
             @if ($this->usesUsername)
                 <flux:input wire:model="username" :label="__('Username')" type="text" required autocapitalize="none" />
+
+                <flux:switch
+                    wire:model="isPrivate"
+                    :label="__('Private account')"
+                    :description="__('You approve who follows you. Turning this off also approves waiting requests.')"
+                />
             @endif
 
             <div>

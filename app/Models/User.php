@@ -22,7 +22,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property int $id
  * @property string $name
  * @property string|null $username
- * @property string $friend_code
+ * @property bool $is_private
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
@@ -33,7 +33,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'username', 'email', 'password'])]
+#[Fillable(['name', 'username', 'email', 'password', 'is_private'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements PasskeyUser
 {
@@ -45,45 +45,64 @@ class User extends Authenticatable implements PasskeyUser
     use PasskeyAuthenticatable;
     use TwoFactorAuthenticatable;
 
-    protected static function booted(): void
+    /** @return HasMany<Follow, $this> Follows this user started. */
+    public function sentFollows(): HasMany
     {
-        static::creating(function (User $user) {
-            $user->friend_code ??= Str::random(16);
-        });
+        return $this->hasMany(Follow::class, 'follower_id');
     }
 
-    /** @return HasMany<Friendship, $this> */
-    public function sentFriendships(): HasMany
+    /** @return HasMany<Follow, $this> Follows aimed at this user. */
+    public function receivedFollows(): HasMany
     {
-        return $this->hasMany(Friendship::class, 'requester_id');
-    }
-
-    /** @return HasMany<Friendship, $this> */
-    public function receivedFriendships(): HasMany
-    {
-        return $this->hasMany(Friendship::class, 'addressee_id');
+        return $this->hasMany(Follow::class, 'followed_id');
     }
 
     public function isFriendsWith(User $other): bool
     {
-        return Friendship::between($this, $other)->accepted()->exists();
+        return User::whereKey($other->id)->friendsOf($this)->exists();
     }
 
-    /** The friendship or request between this user and the viewer, based on relations loaded for that viewer. */
-    public function loadedFriendship(): ?Friendship
+    /** The viewer's follow of this user, based on relations loaded by the withFollowStateFor scope. */
+    public function followByViewer(): ?Follow
     {
-        return $this->sentFriendships->first() ?? $this->receivedFriendships->first();
+        return $this->receivedFollows->first();
+    }
+
+    /** This user's follow of the viewer, based on relations loaded by the withFollowStateFor scope. */
+    public function followOfViewer(): ?Follow
+    {
+        return $this->sentFollows->first();
+    }
+
+    /** @param Builder<User> $query */
+    #[Scope]
+    protected function followedBy(Builder $query, User $user): void
+    {
+        $query->whereHas('receivedFollows', fn (Builder $follows) => $follows->where('follower_id', $user->id)->whereNotNull('accepted_at'));
+    }
+
+    /** @param Builder<User> $query */
+    #[Scope]
+    protected function followersOf(Builder $query, User $user): void
+    {
+        $query->whereHas('sentFollows', fn (Builder $follows) => $follows->where('followed_id', $user->id)->whereNotNull('accepted_at'));
     }
 
     /** @param Builder<User> $query */
     #[Scope]
     protected function friendsOf(Builder $query, User $user): void
     {
-        $query->where(function (Builder $query) use ($user) {
-            $query
-                ->whereHas('sentFriendships', fn (Builder $friendships) => $friendships->where('addressee_id', $user->id)->whereNotNull('accepted_at'))
-                ->orWhereHas('receivedFriendships', fn (Builder $friendships) => $friendships->where('requester_id', $user->id)->whereNotNull('accepted_at'));
-        });
+        $query->followedBy($user)->followersOf($user);
+    }
+
+    /** @param Builder<User> $query */
+    #[Scope]
+    protected function withFollowStateFor(Builder $query, User $viewer): void
+    {
+        $query->with([
+            'receivedFollows' => fn ($follows) => $follows->where('follower_id', $viewer->id),
+            'sentFollows' => fn ($follows) => $follows->where('followed_id', $viewer->id),
+        ]);
     }
 
     /**
@@ -96,6 +115,7 @@ class User extends Authenticatable implements PasskeyUser
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_private' => 'boolean',
         ];
     }
 

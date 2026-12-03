@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use Database\Factories\FriendshipFactory;
+use Database\Factories\FollowFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,26 +13,26 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property int $requester_id
- * @property int $addressee_id
+ * @property int $follower_id
+ * @property int $followed_id
  * @property Carbon|null $accepted_at
  */
-#[Fillable(['requester_id', 'addressee_id', 'accepted_at'])]
-class Friendship extends Model
+#[Fillable(['follower_id', 'followed_id', 'accepted_at'])]
+class Follow extends Model
 {
-    /** @use HasFactory<FriendshipFactory> */
+    /** @use HasFactory<FollowFactory> */
     use HasFactory;
 
     /** @return BelongsTo<User, $this> */
-    public function requester(): BelongsTo
+    public function follower(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'requester_id');
+        return $this->belongsTo(User::class, 'follower_id');
     }
 
     /** @return BelongsTo<User, $this> */
-    public function addressee(): BelongsTo
+    public function followed(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'addressee_id');
+        return $this->belongsTo(User::class, 'followed_id');
     }
 
     public function isPending(): bool
@@ -45,29 +45,18 @@ class Friendship extends Model
         $this->update(['accepted_at' => now()]);
     }
 
-    /** @param Builder<Friendship> $query */
+    /** @param Builder<Follow> $query */
     #[Scope]
     protected function pending(Builder $query): void
     {
         $query->whereNull('accepted_at');
     }
 
-    /** @param Builder<Friendship> $query */
+    /** @param Builder<Follow> $query */
     #[Scope]
     protected function accepted(Builder $query): void
     {
         $query->whereNotNull('accepted_at');
-    }
-
-    /** @param Builder<Friendship> $query */
-    #[Scope]
-    protected function between(Builder $query, User $first, User $second): void
-    {
-        $query->where(function (Builder $query) use ($first, $second) {
-            $query
-                ->where(['requester_id' => $first->id, 'addressee_id' => $second->id])
-                ->orWhere(fn (Builder $reverse) => $reverse->where(['requester_id' => $second->id, 'addressee_id' => $first->id]));
-        });
     }
 
     protected function casts(): array

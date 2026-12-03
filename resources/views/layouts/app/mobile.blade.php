@@ -23,11 +23,11 @@
                 </x-bottom-nav-item>
                 <x-bottom-nav-item
                     icon="users"
-                    :href="route('friends.index')"
-                    :current="request()->routeIs('friends.*', 'friendRequests.*', 'friendLinks.*')"
-                    :count="auth()->user()->receivedFriendships()->pending()->count()"
+                    :href="route('people.index')"
+                    :current="request()->routeIs('people.*')"
+                    :count="auth()->user()->receivedFollows()->pending()->count()"
                 >
-                    {{ __('Friends') }}
+                    {{ __('People') }}
                 </x-bottom-nav-item>
                 <x-bottom-nav-item icon="user-circle" :href="route('profile.edit')" :current="request()->routeIs('profile.*', 'security.*', 'appearance.*')">
                     {{ __('Profile') }}

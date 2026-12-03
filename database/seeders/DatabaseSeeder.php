@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Friendship;
+use App\Models\Follow;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
@@ -25,7 +25,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'lisa@saudade.test',
         ]);
 
-        $this->seedFriends($lisa);
+        $this->seedFollows($lisa);
 
         User::factory()->venue()->create([
             'name' => 'Café De Muze',
@@ -33,22 +33,21 @@ class DatabaseSeeder extends Seeder
         ]);
     }
 
-    protected function seedFriends(User $lisa): void
+    protected function seedFollows(User $lisa): void
     {
         foreach (['Tom Janssens', 'Sara El Amrani', 'Jonas Maes', 'Amira Willems'] as $name) {
-            Friendship::factory()->accepted()->create([
-                'requester_id' => $lisa->id,
-                'addressee_id' => $this->createPerson($name)->id,
-            ]);
+            $friend = $this->createPerson($name);
+
+            Follow::factory()->between($lisa, $friend)->accepted()->create();
+            Follow::factory()->between($friend, $lisa)->accepted()->create();
         }
 
-        Friendship::factory()->create([
-            'requester_id' => $this->createPerson('Noah Claes')->id,
-            'addressee_id' => $lisa->id,
-        ]);
+        Follow::factory()->between($this->createPerson('Noah Claes'), $lisa)->create();
+
+        $this->createPerson('Elif Demir', isPrivate: false);
     }
 
-    protected function createPerson(string $name): User
+    protected function createPerson(string $name, bool $isPrivate = true): User
     {
         $username = Str::of($name)->before(' ')->lower()->toString();
 
@@ -56,6 +55,7 @@ class DatabaseSeeder extends Seeder
             'name' => $name,
             'username' => $username,
             'email' => "{$username}@saudade.test",
+            'is_private' => $isPrivate,
         ]);
     }
 }

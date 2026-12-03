@@ -11,12 +11,8 @@ class UserPolicy
         return $user->can('use app');
     }
 
-    public function befriend(User $user, User $other): bool
+    public function viewProfile(User $user, User $other): bool
     {
-        if ($user->is($other)) {
-            return false;
-        }
-
         if (! $this->viewApp($user)) {
             return false;
         }
@@ -24,9 +20,13 @@ class UserPolicy
         return $this->viewApp($other);
     }
 
-    public function unfriend(User $user, User $other): bool
+    public function follow(User $user, User $other): bool
     {
-        return $user->isFriendsWith($other);
+        if ($user->is($other)) {
+            return false;
+        }
+
+        return $this->viewProfile($user, $other);
     }
 
     public function viewVenueDashboard(User $user): bool

@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 
 class SearchUsersRequest extends FormRequest
 {
-    protected $redirectRoute = 'friendRequests.create';
+    protected $redirectRoute = 'people.search';
 
     public function authorize(): bool
     {

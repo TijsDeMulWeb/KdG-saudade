@@ -4,10 +4,10 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class StoreFriendRequestRequest extends FormRequest
+class UpdateFollowRequestRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->can('befriend', $this->route('user'));
+        return $this->user()->can('update', $this->route('follow'));
     }
 }

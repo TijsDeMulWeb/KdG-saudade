@@ -1,9 +1,9 @@
-<x-layouts::app :title="__('Add friend')">
+<x-layouts::app :title="__('Find people')">
     <x-flash-status />
 
-    <flux:heading size="xl" level="1" class="font-display">{{ __('Add friend') }}</flux:heading>
+    <flux:heading size="xl" level="1" class="font-display">{{ __('Find people') }}</flux:heading>
 
-    <form method="GET" action="{{ route('friendRequests.create') }}" class="mt-6">
+    <form method="GET" action="{{ route('people.search') }}" class="mt-6">
         <flux:field>
             <flux:label>{{ __('Search by username') }}</flux:label>
             <div class="flex gap-2">
@@ -21,7 +21,7 @@
             <ul class="mt-4 flex flex-col gap-2">
                 @foreach($results as $person)
                     <x-person-row :person="$person">
-                        <x-friend-action :person="$person" :friendship="$person->loadedFriendship()" />
+                        <x-follow-button :person="$person" />
                     </x-person-row>
                 @endforeach
             </ul>
@@ -30,7 +30,7 @@
 
     <section class="mt-10">
         <flux:heading level="2">{{ __('Your invite link') }}</flux:heading>
-        <flux:text class="mt-1">{{ __('Anyone who opens it can become your friend, so only share it with people you know.') }}</flux:text>
+        <flux:text class="mt-1">{{ __('It opens your profile, where people can follow you.') }}</flux:text>
         <flux:input class="mt-3" :value="$inviteLink" readonly copyable :aria-label="__('Your invite link')" />
     </section>
 </x-layouts::app>

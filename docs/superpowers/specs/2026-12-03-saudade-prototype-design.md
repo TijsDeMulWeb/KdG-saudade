@@ -25,6 +25,7 @@ Users: students and young adults up to about 40. Paying side: cafés, venues, in
 - Machine learning. Suggestions use transparent rule-based scoring.
 - Native mobile apps.
 - Multiple languages.
+- A social feed, follower or following counts, likes, comments and free posts. Saudade is about less screen time.
 
 ## Anti-goals
 
@@ -56,12 +57,24 @@ Users: students and young adults up to about 40. Paying side: cafés, venues, in
 
 ### Accounts and roles
 
-Registration asks whether you're a person or a venue/organiser. Persons get the `user` role, venues get `venue` and fill in a venue profile. Admins are seeded. A user has a unique username used to find friends.
+Registration asks whether you're a person or a venue/organiser. Persons get the `user` role, venues get `venue` and fill in a venue profile. Admins are seeded. A user has a unique username used to find people. Accounts are private by default and can be made public.
 
-### Friends and groups
+### Following
 
-- Find friends by username or a personal invite link. Requests are accepted or declined.
-- Groups ("Kot Antwerpen") contain 2 to 12 friends. The creator manages members.
+- People follow each other, as on Instagram. Following a private account needs approval, a public account is followed immediately. Switching to public approves waiting requests.
+- Two people who follow each other are **friends**. Availability, groups and invites only work between friends, so a stranger following a public account never sees when that person is free.
+- The personal invite link is the profile URL (`/u/{username}`) with a follow button. Nobody is connected automatically.
+- You can unfollow, cancel a request, decline one and remove a follower.
+
+### Profiles and search
+
+- Every person has a profile page with photo, bio, badges and photos. No follower or following counts. Non-followers of a private account see only name, photo and bio.
+- Your own followers and following lists are visible only to you.
+- A search tab shows results while typing, on name and username, plus suggested people based on who you follow.
+
+### Groups
+
+- Groups ("Kot Antwerpen") contain 2 to 12 people. The creator adds friends and manages members.
 
 ### Availability
 

@@ -28,6 +28,7 @@ class UserFactory extends Factory
             'name' => fake()->name(),
             'username' => fake()->unique()->regexify('[a-z]{10}'),
             'email' => fake()->unique()->safeEmail(),
+            'is_private' => true,
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
@@ -40,6 +41,11 @@ class UserFactory extends Factory
     public function configure(): static
     {
         return $this->afterCreating(fn (User $user) => $user->assignRole('user'));
+    }
+
+    public function public(): static
+    {
+        return $this->state(['is_private' => false]);
     }
 
     public function venue(): static
