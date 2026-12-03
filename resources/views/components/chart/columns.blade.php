@@ -1,6 +1,6 @@
 @props(['title', 'values'])
 
-<figure class="rounded-2xl border bg-white p-4 dark:border-zinc-700 dark:bg-zinc-800">
+<figure class="card p-4">
     <figcaption class="flex items-baseline justify-between gap-2 text-sm">
         <span class="font-medium">{{ $title }}</span>
         <span class="text-zinc-500">{{ __('max :count', ['count' => max([0, ...array_values($values)])]) }}</span>

@@ -164,7 +164,7 @@ new class extends Component {
                     </div>
 
                     @if ($selectedDate === $date)
-                        <dl class="my-2 space-y-1 rounded-xl border bg-white p-3 text-sm dark:border-zinc-700 dark:bg-zinc-900">
+                        <dl class="my-2 space-y-1 card p-3 text-sm">
                             @foreach ($this->selection as $label => $names)
                                 <div class="flex gap-2">
                                     <dt class="w-14 shrink-0 font-medium">{{ $label }}</dt>

@@ -1,6 +1,6 @@
 @props(['title', 'values'])
 
-<figure class="rounded-2xl border bg-white p-4 dark:border-zinc-700 dark:bg-zinc-800">
+<figure class="card p-4">
     <figcaption class="text-sm font-medium">{{ $title }}</figcaption>
 
     <dl class="mt-3 space-y-2 text-sm">

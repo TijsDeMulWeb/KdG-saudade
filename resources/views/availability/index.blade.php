@@ -3,7 +3,7 @@
 
     <flux:heading size="xl" level="1" class="font-display">{{ __('Availability') }}</flux:heading>
 
-    <section class="mt-4 rounded-2xl border bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
+    <section class="mt-4 card p-4">
         <flux:heading level="2">{{ __('Your calendar') }}</flux:heading>
 
         @if ($user->hasCalendarFeed())

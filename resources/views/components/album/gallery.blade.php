@@ -16,7 +16,7 @@
         @forelse ($invite->photos()->with('user')->latest()->get() as $photo)
             <li>
                 <a href="{{ $photo->url() }}" target="_blank" rel="noopener">
-                    <img src="{{ $photo->url() }}" alt="{{ __('Photo by :name', ['name' => $photo->user->name]) }}" class="aspect-square w-full rounded-2xl object-cover" loading="lazy" />
+                    <img src="{{ $photo->url() }}" alt="{{ __('Photo by :name', ['name' => $photo->user->name]) }}" class="aspect-square w-full rounded-md border-4 border-pulp object-cover" loading="lazy" />
                 </a>
                 <div class="mt-1 flex items-center justify-between gap-1">
                     <span class="truncate text-sm text-zinc-500">{{ $photo->user->name }}</span>

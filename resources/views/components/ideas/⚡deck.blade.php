@@ -80,17 +80,16 @@ new class extends Component {
         <div class="overflow-x-clip" wire:key="card-{{ $this->card->id }}" x-data="swipeCard({{ $this->card->id }})">
             <article
                 tabindex="0"
-                class="relative flex min-h-80 touch-pan-y select-none flex-col items-center justify-center gap-3 rounded-3xl border bg-white p-6 text-center shadow-sm outline-accent motion-safe:transition-transform dark:border-zinc-700 dark:bg-zinc-800"
+                class="relative flex min-h-80 touch-pan-y select-none flex-col items-center justify-center gap-4 rounded-md bg-pulp p-6 text-center text-brand-900 shadow-[0_4px_0_#bfbcb0,0_18px_24px_-10px_rgb(0_0_0/0.4)] outline-accent motion-safe:transition-transform"
                 x-bind="card"
                 data-test="idea-card"
             >
-                <span class="absolute top-4 left-4 rounded-full bg-emerald-100 px-3 py-1 text-sm font-medium text-emerald-900" x-show="offset > 40" x-cloak>{{ __('Yes') }}</span>
-                <span class="absolute top-4 right-4 rounded-full bg-rose-100 px-3 py-1 text-sm font-medium text-rose-900" x-show="offset < -40" x-cloak>{{ __('No') }}</span>
+                <span class="stamp absolute top-4 left-4 bg-brand-800!" x-show="offset > 40" x-cloak>{{ __('Yes') }}</span>
+                <span class="stamp absolute top-4 right-4" x-show="offset < -40" x-cloak>{{ __('No') }}</span>
 
-                <flux:icon :name="$this->card->category->icon" class="size-16 text-accent" />
-                <flux:text class="text-sm font-medium">{{ __($this->card->category->name) }}</flux:text>
-                <flux:heading size="xl" level="2" class="font-display">{{ $this->card->title }}</flux:heading>
-                <flux:text>{{ $this->card->description }}</flux:text>
+                <p class="font-semibold text-signal">{{ __($this->card->category->name) }}</p>
+                <h2 class="font-display text-3xl leading-tight text-balance">{{ $this->card->title }}</h2>
+                <p class="max-w-xs text-lg">{{ $this->card->description }}</p>
             </article>
 
             <div class="mt-4 grid grid-cols-2 gap-3">
@@ -99,14 +98,14 @@ new class extends Component {
             </div>
         </div>
     @else
-        <div class="rounded-3xl border bg-white p-6 text-center dark:border-zinc-700 dark:bg-zinc-800">
+        <div class="card p-6 text-center">
             <flux:heading size="lg" level="2" class="font-display">{{ $onboarding ? __('That is enough to start') : __('You have seen every idea') }}</flux:heading>
 
             @if ($this->favourites->isNotEmpty())
                 <flux:text class="mt-2">{{ __('You like:') }}</flux:text>
                 <ul class="mt-2 flex flex-wrap justify-center gap-2">
                     @foreach ($this->favourites as $favourite)
-                        <li class="flex items-center gap-1 rounded-full bg-brand-100 px-3 py-1 text-sm text-brand-900" wire:key="favourite-{{ $favourite->id }}">
+                        <li class="chip" wire:key="favourite-{{ $favourite->id }}">
                             <flux:icon :name="$favourite->category->icon" variant="micro" />
                             {{ __($favourite->category->name) }}
                         </li>

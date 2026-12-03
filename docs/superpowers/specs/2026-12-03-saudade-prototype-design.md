@@ -44,7 +44,7 @@ Users: students and young adults up to about 40. Paying side: cafés, venues, in
 | Venue plans | Standard (free), Simple (€44.95), Plus (€89.95). Activated without payment |
 | User plans | Standard (free), Premium (€4.95): no promoted suggestions. Activated without payment |
 | Suggestions | Rule-based scoring with a "why this suggestion" explanation |
-| Map | Leaflet + OpenStreetMap tiles |
+| Map | MapLibre with our own light and dark style, OpenFreeMap tiles (no key) |
 | Extras | Discovery map, badges and shared albums are all in scope |
 
 ## Approaches considered
@@ -125,7 +125,7 @@ Every shown suggestion logs an impression for venue stats.
 
 ### Discovery map
 
-Leaflet map with venues and upcoming events nearby, filtered by category. Plus venues get a highlighted pin unless the viewer is Premium.
+A map with venues and upcoming events nearby, filtered by category. Plus venues get a highlighted pin unless the viewer is Premium.
 
 ### Check-in and badges
 
@@ -144,13 +144,16 @@ Desktop-first Livewire dashboard: events, plan, impressions, invites and accepts
 
 Filament panel for admins: users, venues, categories, idea cards, plans and badges.
 
+## Visual design
+
+A Belgian beer coaster: a plan is written down, so it is on. Pressed pulp board, two printed inks (teal from the logo, signal red for actions) and ballpoint blue for who is coming. Alfa Slab One for headings, Source Sans 3 for text, handwriting only on the coaster. The coaster itself is reserved for a plan that is on, so the app does not turn into a café theme. The venue dashboard shares the colours but stays calm.
+
 ## Data rules
 
 No `enum` or `json` columns. Lookup tables for categories, plans, badges, availability statuses and invite statuses. Pivot tables for group members, venue categories and badge awards.
 
 ## Calls left to the builder
 
-- Exact visual design, derived from the logo (dark teal, rounded figures around a table).
 - Chart library for the dashboard.
 - Distance factor formula and boost weights, as long as they are documented next to the scoring code.
 - Seed data content.

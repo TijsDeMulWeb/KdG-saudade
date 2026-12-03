@@ -1,17 +1,14 @@
 @props(['event', 'href', 'showVenue' => false])
 
-<a href="{{ $href }}" class="flex gap-3 rounded-2xl border bg-white p-4 dark:border-zinc-700 dark:bg-zinc-800" wire:navigate>
-    <flux:icon :name="$event->category->icon" class="size-8 shrink-0 text-accent" />
-
-    <span class="min-w-0">
-        <span class="block font-medium">{{ $event->title }}</span>
-        @if ($showVenue)
-            <span class="block text-sm">{{ $event->venue->name }}</span>
-        @endif
-        <span class="block text-sm text-zinc-500">{{ $event->periodLabel() }}</span>
-        <span class="block text-sm text-zinc-500">{{ $event->priceLabel() }}, {{ __(':count places', ['count' => $event->capacity]) }}</span>
-        @if ($event->visibleGroupOffer())
-            <span class="mt-1 inline-block rounded-full bg-amber-100 px-3 py-0.5 text-sm text-amber-900">{{ $event->visibleGroupOffer() }}</span>
-        @endif
-    </span>
+<a href="{{ $href }}" class="card block p-4" wire:navigate>
+    <span class="block text-sm font-semibold text-signal dark:text-[#ff9d8f]">{{ __($event->category->name) }}</span>
+    <span class="mt-0.5 block text-lg leading-snug font-bold">{{ $event->title }}</span>
+    @if ($showVenue)
+        <span class="block font-semibold">{{ $event->venue->name }}</span>
+    @endif
+    <span class="block text-sm text-zinc-500 dark:text-zinc-400">{{ $event->periodLabel() }}</span>
+    <span class="block text-sm text-zinc-500 dark:text-zinc-400">{{ $event->priceLabel() }}, {{ __(':count places', ['count' => $event->capacity]) }}</span>
+    @if ($event->visibleGroupOffer())
+        <span class="mt-2 block font-bold text-ballpoint dark:text-[#b9c8ff]">{{ $event->visibleGroupOffer() }}</span>
+    @endif
 </a>

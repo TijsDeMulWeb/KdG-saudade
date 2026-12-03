@@ -12,9 +12,9 @@
         <ul class="mt-6 flex flex-col gap-3">
             @foreach($groups as $group)
                 <li>
-                    <a href="{{ route('groups.show', $group) }}" class="flex items-center justify-between gap-4 rounded-2xl border border-brand-100 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-800" wire:navigate>
+                    <a href="{{ route('groups.show', $group) }}" class="flex items-center justify-between gap-4 card p-4" wire:navigate>
                         <div class="min-w-0">
-                            <flux:heading class="truncate">{{ $group->name }}</flux:heading>
+                            <span class="block truncate font-display text-xl">{{ $group->name }}</span>
                             <flux:text>{{ trans_choice(':count person|:count people', $group->members->count()) }}</flux:text>
                         </div>
                         <flux:avatar.group>

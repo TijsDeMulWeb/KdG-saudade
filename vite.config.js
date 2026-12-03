@@ -13,11 +13,14 @@ export default defineConfig({
             ],
             refresh: true,
             fonts: [
-                bunny('Figtree', {
-                    weights: [400, 500, 600],
+                bunny('Source Sans 3', {
+                    weights: [400, 500, 600, 700],
                 }),
-                bunny('Outfit', {
-                    weights: [600, 700],
+                bunny('Alfa Slab One', {
+                    weights: [400],
+                }),
+                bunny('Nothing You Could Do', {
+                    weights: [400],
                 }),
             ],
         }),

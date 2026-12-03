@@ -1,11 +1,10 @@
-import { createPin } from './createMap';
+import { createPin } from './createPin';
 import { createPopup } from './createPopup';
 
-export function createVenuePin(L, venue) {
-    const position = [venue.latitude, venue.longitude];
-    const pin = venue.featured
-        ? L.circleMarker(position, { radius: 15, weight: 4, color: '#b45309', fillColor: '#fbbf24', fillOpacity: 1 })
-        : createPin(L, position);
+export function createVenuePin(maplibre, venue) {
+    const pin = createPin(maplibre, [venue.latitude, venue.longitude], { featured: venue.featured });
 
-    return pin.bindPopup(createPopup(venue));
+    pin.getElement().setAttribute('aria-label', venue.name);
+
+    return pin.setPopup(new maplibre.Popup({ offset: 22, closeButton: false }).setDOMContent(createPopup(venue)));
 }

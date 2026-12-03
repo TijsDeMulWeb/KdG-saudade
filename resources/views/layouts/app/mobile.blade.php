@@ -3,8 +3,8 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-dvh bg-brand-50 font-sans text-zinc-900 antialiased dark:bg-zinc-900 dark:text-zinc-100">
-        <header class="sticky top-0 z-20 border-b border-brand-100 bg-white pt-[env(safe-area-inset-top)] dark:border-zinc-700 dark:bg-zinc-800">
+    <body class="page min-h-dvh font-sans text-brand-950 antialiased dark:text-pulp">
+        <header class="dark sticky top-0 z-20 bg-brand-800 pt-[env(safe-area-inset-top)] text-pulp shadow-[0_3px_0_var(--color-brand-950)]">
             <div class="mx-auto flex h-16 max-w-2xl items-center justify-between px-4">
                 <x-app-logo :href="route('dashboard')" wire:navigate />
 
@@ -19,22 +19,21 @@
             {{ $slot }}
         </main>
 
-        <nav aria-label="{{ __('Main') }}" class="fixed inset-x-0 bottom-0 z-20 border-t border-brand-100 bg-white pb-[env(safe-area-inset-bottom)] dark:border-zinc-700 dark:bg-zinc-800">
+        <nav aria-label="{{ __('Main') }}" class="fixed inset-x-0 bottom-0 z-20 bg-pulp pb-[env(safe-area-inset-bottom)] shadow-[0_-3px_12px_-4px_rgb(0_0_0/0.35)]">
             <div class="mx-auto flex max-w-2xl">
-                <x-bottom-nav-item icon="home" :href="route('app.index')" :current="request()->routeIs('app.*')">
+                <x-bottom-nav-item :href="route('app.index')" :current="request()->routeIs('app.*')">
                     {{ __('Home') }}
                 </x-bottom-nav-item>
-                <x-bottom-nav-item icon="user-group" :href="route('groups.index')" :current="request()->routeIs('groups.*')">
+                <x-bottom-nav-item :href="route('groups.index')" :current="request()->routeIs('groups.*')">
                     {{ __('Groups') }}
                 </x-bottom-nav-item>
-                <x-bottom-nav-item icon="map" :href="route('map.index')" :current="request()->routeIs('map.*')">
+                <x-bottom-nav-item :href="route('map.index')" :current="request()->routeIs('map.*')">
                     {{ __('Map') }}
                 </x-bottom-nav-item>
-                <x-bottom-nav-item icon="magnifying-glass" :href="route('people.search')" :current="request()->routeIs('people.search')">
+                <x-bottom-nav-item :href="route('people.search')" :current="request()->routeIs('people.search')">
                     {{ __('Search') }}
                 </x-bottom-nav-item>
                 <x-bottom-nav-item
-                    icon="users"
                     :href="route('people.index')"
                     :current="request()->routeIs('people.index') || (request()->routeIs('people.show') && ! request()->is(auth()->user()->username))"
                     :count="auth()->user()->receivedFollows()->pending()->count()"
@@ -42,7 +41,6 @@
                     {{ __('People') }}
                 </x-bottom-nav-item>
                 <x-bottom-nav-item
-                    icon="user-circle"
                     :href="route('people.show', auth()->user()->username)"
                     :current="request()->routeIs('profile.*', 'security.*', 'appearance.*') || request()->is(auth()->user()->username)"
                 >

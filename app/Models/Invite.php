@@ -57,6 +57,11 @@ class Invite extends Model
         return $this->organizer->name ?? __('Someone who left');
     }
 
+    public function acceptedCount(): int
+    {
+        return $this->invitees()->withStatus(RsvpStatus::Accepted)->count();
+    }
+
     public function isHappening(): bool
     {
         return $this->hasStarted() && ! $this->hasEnded();
@@ -70,7 +75,7 @@ class Invite extends Model
     /** It only counts as a meetup once somebody joins the organizer. */
     public function isOn(): bool
     {
-        return $this->invitees()->withStatus(RsvpStatus::Accepted)->count() >= self::$minimumToMeet;
+        return $this->acceptedCount() >= self::$minimumToMeet;
     }
 
     /** @param Builder<Invite> $query */
@@ -132,6 +137,15 @@ class Invite extends Model
     protected function forInvitee(Builder $query, User $user): void
     {
         $query->whereHas('invitees', fn (Builder $invitees) => $invitees->where('user_id', $user->id));
+    }
+
+    /** @param Builder<Invite> $query */
+    #[Scope]
+    protected function acceptedBy(Builder $query, User $user): void
+    {
+        $query->whereHas('invitees', fn (Builder $invitees) => $invitees
+            ->where('user_id', $user->id)
+            ->whereRelation('status', 'key', RsvpStatus::Accepted->value));
     }
 
     /** @param Builder<Invite> $query */

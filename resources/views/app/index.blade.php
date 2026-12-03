@@ -1,7 +1,26 @@
 <x-layouts::app :title="__('Home')">
-    <flux:heading size="xl" level="1" class="font-display">{{ __('Hi :name', ['name' => auth()->user()->name]) }}</flux:heading>
+    <flux:heading size="xl" level="1" class="font-display text-3xl!">{{ __('Hi :name', ['name' => Str::before(auth()->user()->name, ' ')]) }}</flux:heading>
 
-    <section class="mt-6">
+    @if ($table)
+        <section class="mt-5 text-center" aria-labelledby="table-heading">
+            <h2 id="table-heading" class="text-lg font-bold">{{ $table->isHappening() ? __('Happening now') : __('Next one is on') }}</h2>
+
+            <a href="{{ route('invites.show', $table) }}" class="mt-4 block px-6" wire:navigate>
+                <x-coaster
+                    :id="$table->id"
+                    :day="$table->starts_at->format('l')"
+                    :time="$table->starts_at->format('H:i')"
+                    :place="$table->location"
+                    :count="$table->acceptedCount()"
+                    :ring="$table->group?->name ?? 'Same table, sooner'"
+                />
+                <span class="mt-5 block font-display text-xl">{{ $table->title }}</span>
+                <span class="block text-zinc-500 dark:text-zinc-400">{{ $table->periodLabel() }}</span>
+            </a>
+        </section>
+    @endif
+
+    <section class="mt-8">
         <div class="flex items-baseline justify-between gap-3">
             <flux:heading size="lg" level="2" class="font-display">{{ __('Your plans') }}</flux:heading>
             <flux:link :href="route('invites.index')" class="text-sm" wire:navigate>{{ __('All plans') }}</flux:link>
@@ -11,26 +30,22 @@
             @forelse ($invites as $invite)
                 <li><x-invite.card :invite="$invite" /></li>
             @empty
-                <li><flux:text>{{ __('Nothing planned yet. Open a group to see suggestions.') }}</flux:text></li>
+                <li><flux:text>{{ $table ? __('Nothing else planned yet.') : __('Nothing planned yet. Open a group to see suggestions.') }}</flux:text></li>
             @endforelse
         </ul>
     </section>
 
-    <a href="{{ route('ideas.index') }}" class="mt-6 flex items-center gap-3 rounded-2xl border bg-white p-4 dark:border-zinc-700 dark:bg-zinc-800" wire:navigate>
-        <flux:icon.sparkles class="size-8 text-accent" />
-        <span>
-            <span class="block font-medium">{{ __('Ideas') }}</span>
-            <span class="block text-sm text-zinc-500">{{ __('Swipe to tell us what you like doing.') }}</span>
-        </span>
-    </a>
+    <div class="mt-6 grid grid-cols-2 gap-3">
+        <a href="{{ route('ideas.index') }}" class="block rounded-md bg-signal p-4 text-white shadow-[0_3px_0_var(--color-signal-deep)]" wire:navigate>
+            <span class="block font-display text-lg">{{ __('Ideas') }}</span>
+            <span class="mt-1 block text-sm leading-snug">{{ __('Swipe to tell us what you like doing.') }}</span>
+        </a>
 
-    <a href="{{ route('availability.index') }}" class="mt-3 flex items-center gap-3 rounded-2xl border bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900" wire:navigate>
-        <flux:icon.calendar-days class="size-8 text-accent" />
-        <span>
-            <span class="block font-medium">{{ __('Availability') }}</span>
-            <span class="block text-sm text-zinc-500">{{ __('Link your calendar or set when you are free.') }}</span>
-        </span>
-    </a>
+        <a href="{{ route('availability.index') }}" class="block rounded-md bg-brand-800 p-4 text-pulp shadow-[0_3px_0_var(--color-brand-950)] dark:bg-pulp dark:text-brand-900 dark:shadow-[0_3px_0_#bfbcb0]" wire:navigate>
+            <span class="block font-display text-lg">{{ __('Availability') }}</span>
+            <span class="mt-1 block text-sm leading-snug">{{ __('Link your calendar or set when you are free.') }}</span>
+        </a>
+    </div>
 
     @if ($events->isNotEmpty())
         <section class="mt-8">

@@ -8,47 +8,69 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * The look is a Belgian beer coaster: pressed pulp board, two printed inks
+ * (teal from the logo and a signal red for actions) and ballpoint handwriting.
+ */
 @theme {
-    --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
-    --font-display: 'Outfit', var(--font-sans);
+    --font-display: 'Alfa Slab One', ui-serif, Georgia, serif;
 
-    --color-brand-50: #f2f8f8;
-    --color-brand-100: #dcedee;
-    --color-brand-200: #bbdbdf;
-    --color-brand-300: #8cc0c7;
+    --font-hand: 'Nothing You Could Do', ui-sans-serif, cursive;
+
+    --color-brand-50: #eef6f6;
+    --color-brand-100: #d8eaec;
+    --color-brand-200: #b3d5da;
+    --color-brand-300: #8cc3cb;
     --color-brand-400: #569ca7;
-    --color-brand-500: #3b808c;
-    --color-brand-600: #2b6c78;
-    --color-brand-700: #145260;
-    --color-brand-800: #093b46;
-    --color-brand-900: #072e37;
-    --color-brand-950: #041d23;
+    --color-brand-500: #31798a;
+    --color-brand-600: #1f6674;
+    --color-brand-700: #115865;
+    --color-brand-800: #0b4a57;
+    --color-brand-900: #08363f;
+    --color-brand-950: #05242b;
 
-    --color-cream: #fff8e9;
+    --color-cream: #ebe9e3;
+    --color-pulp: #ebe9e3;
+    --color-signal: #c62b1b;
+    --color-signal-deep: #8d1d12;
+    --color-ballpoint: #2438a8;
 
-    --color-zinc-50: #fafafa;
-    --color-zinc-100: #f5f5f5;
-    --color-zinc-200: #e5e5e5;
-    --color-zinc-300: #d4d4d4;
-    --color-zinc-400: #a3a3a3;
-    --color-zinc-500: #737373;
-    --color-zinc-600: #525252;
-    --color-zinc-700: #404040;
-    --color-zinc-800: #262626;
-    --color-zinc-900: #171717;
-    --color-zinc-950: #0a0a0a;
+    /* Flux draws its neutrals with zinc: pulp on the light side, teal on the dark side. */
+    --color-zinc-50: #f7f6f1;
+    --color-zinc-100: #eceae3;
+    --color-zinc-200: #dbd8ce;
+    --color-zinc-300: #c3c0b4;
+    --color-zinc-400: #a8bcbd;
+    --color-zinc-500: #55676a;
+    --color-zinc-600: #35707a;
+    --color-zinc-700: #205b66;
+    --color-zinc-800: #104752;
+    --color-zinc-900: #08333c;
+    --color-zinc-950: #05242b;
 
-    --color-accent: var(--color-brand-800);
+    --color-accent: var(--color-signal);
     --color-accent-content: var(--color-brand-800);
     --color-accent-foreground: var(--color-white);
 }
 
 @layer theme {
+    :root {
+        --page: #e3e0d6;
+        --card: #f7f6f1;
+        --card-edge: #bfbcb0;
+        --ink-hand: var(--color-ballpoint);
+    }
+
     .dark {
-        --color-accent: var(--color-brand-300);
-        --color-accent-content: var(--color-brand-300);
-        --color-accent-foreground: var(--color-brand-950);
+        --page: #08333c;
+        --card: #104752;
+        --card-edge: #042027;
+        --ink-hand: #b9c8ff;
+        --color-accent: var(--color-signal);
+        --color-accent-content: #a5d6dd;
+        --color-accent-foreground: var(--color-white);
     }
 }
 
@@ -63,6 +85,60 @@
     }
 }
 
+@utility page {
+    background-color: var(--page);
+    background-image: repeating-linear-gradient(92deg, rgb(255 255 255 / 0.035) 0 2px, transparent 2px 7px);
+}
+
+@utility card {
+    background-color: var(--card);
+    border-radius: 0.375rem;
+    box-shadow: 0 2px 0 var(--card-edge), 0 6px 14px -8px rgb(5 36 43 / 0.35);
+}
+
+@utility stamp {
+    display: inline-block;
+    rotate: -3deg;
+    border-radius: 0.125rem;
+    background-color: var(--color-signal);
+    color: var(--color-white);
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    line-height: 1;
+    padding: 0.35rem 0.55rem;
+}
+
+@utility chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border: 1.5px solid currentColor;
+    border-radius: 0.25rem;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+@utility ink-hand {
+    color: var(--ink-hand);
+}
+
+/* The slab only exists in one weight, so never let the browser fake a bolder one. */
+.font-display {
+    font-weight: 400;
+    font-synthesis: none;
+    letter-spacing: 0.005em;
+}
+
+/* Muted text stays readable on the teal side. */
+.dark .text-zinc-500 {
+    color: var(--color-zinc-400);
+}
+
+[data-flux-button] {
+    border-radius: 0.25rem;
+}
+
 [data-flux-field]:not(ui-radio, ui-checkbox) {
     @apply grid gap-2;
 }
@@ -75,4 +151,24 @@ input:focus[data-flux-control],
 textarea:focus[data-flux-control],
 select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+}
+
+.map-pin {
+    @apply flex size-9 cursor-pointer items-center justify-center rounded-full border-3 border-signal bg-pulp p-1 shadow-md;
+}
+
+.map-pin img {
+    @apply size-full rounded-full;
+}
+
+.map-pin-featured {
+    @apply size-12 bg-signal ring-2 ring-pulp;
+}
+
+.maplibregl-popup-content {
+    @apply rounded! bg-pulp! px-3! py-2! font-sans text-sm text-brand-900 shadow-lg!;
+}
+
+.maplibregl-popup-tip {
+    @apply border-t-pulp! border-b-pulp!;
 }

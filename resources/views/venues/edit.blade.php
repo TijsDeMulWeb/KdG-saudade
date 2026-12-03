@@ -28,7 +28,7 @@
 
         <form method="POST" action="{{ route('venuePhotos.store') }}" enctype="multipart/form-data" class="mt-3 flex flex-wrap items-center gap-3">
             @csrf
-            <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required aria-label="{{ __('Choose a photo') }}" class="text-sm file:mr-3 file:rounded-lg file:border file:bg-white file:px-3 file:py-2 dark:file:border-zinc-700 dark:file:bg-zinc-800 dark:file:text-zinc-100" />
+            <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required aria-label="{{ __('Choose a photo') }}" class="text-sm file:mr-3 file:rounded file:border file:bg-white file:px-3 file:py-2 dark:file:border-zinc-700 dark:file:bg-zinc-800 dark:file:text-zinc-100" />
             <flux:button type="submit" icon="arrow-up-tray">{{ __('Upload') }}</flux:button>
         </form>
     </section>

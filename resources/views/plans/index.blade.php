@@ -7,9 +7,8 @@
     <ul class="mt-6 grid gap-4 lg:grid-cols-3">
         @foreach ($plans as $plan)
             <li @class([
-                'flex flex-col rounded-2xl border bg-white p-5 dark:bg-zinc-800',
-                'border-brand-800 ring-1 ring-brand-800 dark:border-brand-300 dark:ring-brand-300' => $plan->is($currentPlan),
-                'dark:border-zinc-700' => ! $plan->is($currentPlan),
+                'card flex flex-col p-5',
+                'ring-3 ring-signal' => $plan->is($currentPlan),
             ])>
                 <flux:heading size="lg" level="2" class="font-display">{{ $plan->name }}</flux:heading>
                 <p class="mt-1 text-lg font-medium">{{ $plan->priceLabel() }}</p>

@@ -52,7 +52,7 @@ new class extends Component {
     </div>
 
     @if (! $basic)
-        <div class="mt-3 rounded-2xl border bg-white p-5 dark:border-zinc-700 dark:bg-zinc-800">
+        <div class="mt-3 card p-5">
             <p class="font-medium">{{ __('See how often groups get to see you, and how many say yes.') }}</p>
             <flux:text class="mt-1">{{ __('Statistics come with the Simple and Plus plans.') }}</flux:text>
             <flux:button variant="primary" class="mt-3" :href="route('plans.index')" wire:navigate>{{ __('View plans') }}</flux:button>
@@ -60,14 +60,14 @@ new class extends Component {
     @else
         <dl @class(['mt-3 grid grid-cols-2 gap-3', 'lg:grid-cols-5' => $extended, 'lg:grid-cols-4' => ! $extended])>
             @foreach ([__('Times suggested') => $totals['shown'], __('Plans made') => $totals['plans'], __('Friends invited') => $totals['invited'], __('Accepted') => $totals['accepted']] as $label => $value)
-                <div class="rounded-2xl border bg-white p-4 dark:border-zinc-700 dark:bg-zinc-800">
+                <div class="card p-4">
                     <dt class="text-sm text-zinc-500">{{ $label }}</dt>
                     <dd class="mt-1 font-display text-3xl">{{ number_format($value) }}</dd>
                 </div>
             @endforeach
 
             @if ($extended)
-                <div class="rounded-2xl border bg-white p-4 dark:border-zinc-700 dark:bg-zinc-800">
+                <div class="card p-4">
                     <dt class="text-sm text-zinc-500">{{ __('Suggestion to plan') }}</dt>
                     <dd class="mt-1 font-display text-3xl">{{ App\Statistics\VenueStatistics::percentage($totals['plans'], $totals['shown']) }}</dd>
                 </div>
@@ -92,7 +92,7 @@ new class extends Component {
             </flux:text>
         @endif
 
-        <div class="mt-4 overflow-x-auto rounded-2xl border bg-white dark:border-zinc-700 dark:bg-zinc-800">
+        <div class="mt-4 overflow-x-auto card">
             <table class="w-full text-sm">
                 <caption class="px-4 pt-4 text-start font-medium">{{ __('Per event') }}</caption>
                 <thead class="text-zinc-500">

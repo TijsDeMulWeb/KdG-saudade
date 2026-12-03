@@ -80,24 +80,30 @@ new class extends Component {
 
 <div>
     <div wire:ignore x-data="discoveryMap(@js($this->center()), @js($this->pins()))" x-on:venues-changed.window="update($event.detail.pins)">
-        <div x-ref="map" class="isolate h-72 rounded-2xl border bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800"></div>
+        <div x-ref="map" class="card isolate h-96 overflow-hidden"></div>
     </div>
 
-    <flux:select wire:model.live="category" :label="__('Show')" class="mt-4">
-        <flux:select.option value="">{{ __('Everything') }}</flux:select.option>
-        @foreach ($this->categories as $option)
-            <flux:select.option :value="$option->key">{{ __($option->name) }}</flux:select.option>
-        @endforeach
-    </flux:select>
+    <fieldset class="mt-4">
+        <legend class="sr-only">{{ __('Show') }}</legend>
+
+        <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2">
+            @foreach (['' => 'Everything', ...$this->categories->pluck('name', 'key')] as $key => $name)
+                <label class="card shrink-0 cursor-pointer px-3 py-2 text-sm font-bold has-checked:bg-signal has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-signal" wire:key="filter-{{ $key }}">
+                    <input type="radio" wire:model.live="category" value="{{ $key }}" class="sr-only">
+                    {{ __($name) }}
+                </label>
+            @endforeach
+        </div>
+    </fieldset>
 
     <ul class="mt-4 space-y-3">
         @forelse ($this->venues as $venue)
             <li wire:key="venue-{{ $venue->id }}">
-                <a href="{{ route('venues.show', $venue) }}" class="block rounded-2xl border bg-white p-4 dark:border-zinc-700 dark:bg-zinc-800" wire:navigate>
+                <a href="{{ route('venues.show', $venue) }}" class="block card p-4" wire:navigate>
                     <span class="flex items-start justify-between gap-3">
-                        <span class="font-medium">{{ $venue->name }}</span>
+                        <span class="text-lg leading-snug font-bold">{{ $venue->name }}</span>
                         @if ($venue->isFeaturedFor(auth()->user()))
-                            <flux:badge color="amber" size="sm">{{ __('Featured') }}</flux:badge>
+                            <span class="stamp">{{ __('Featured') }}</span>
                         @endif
                     </span>
                     <span class="block text-sm text-zinc-500">

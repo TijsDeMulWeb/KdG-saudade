@@ -1,6 +1,18 @@
 <x-layouts::app :title="$invite->title">
     <x-flash-status />
 
+    @if ($invite->isOn() && ! $invite->hasEnded())
+        <x-coaster
+            :id="$invite->id"
+            :day="$invite->starts_at->format('l')"
+            :time="$invite->starts_at->format('H:i')"
+            :place="$invite->location"
+            :count="$invite->acceptedCount()"
+            :ring="$invite->group?->name ?? 'Same table, sooner'"
+            class="mb-8"
+        />
+    @endif
+
     <flux:heading size="xl" level="1" class="font-display">{{ $invite->title }}</flux:heading>
     <flux:text class="mt-2">{{ $invite->periodLabel() }}</flux:text>
 

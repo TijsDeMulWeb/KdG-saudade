@@ -4,9 +4,8 @@
     <ul class="mt-4 space-y-3">
         @forelse ($notifications as $notification)
             <li @class([
-                'rounded-2xl border p-4 dark:border-zinc-700',
-                'bg-brand-100 dark:bg-zinc-700' => $notification->unread(),
-                'bg-white dark:bg-zinc-800' => $notification->read(),
+                'card p-4',
+                'border-l-4 border-signal!' => $notification->unread(),
             ])>
                 @if (isset($notification->data['invite_id']))
                     <a href="{{ route('invites.show', $notification->data['invite_id']) }}" class="block" wire:navigate>

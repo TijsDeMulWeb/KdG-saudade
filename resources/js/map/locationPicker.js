@@ -1,5 +1,6 @@
-import { createMap, createPin } from './createMap';
-import { loadLeaflet } from './loadLeaflet';
+import { createMap, toLngLat } from './createMap';
+import { createPin } from './createPin';
+import { loadMapLibre } from './loadMapLibre';
 
 const ANTWERP = [51.2194, 4.4025];
 
@@ -15,24 +16,28 @@ export function locationPicker(latitude, longitude) {
         longitude: longitude ?? '',
 
         async init() {
-            const L = await loadLeaflet();
+            const maplibre = await loadMapLibre();
 
             if (!this.$refs.map?.isConnected) {
                 return;
             }
 
             const position = this.position();
-            map = createMap(L, this.$refs.map, position ?? ANTWERP, position ? 16 : 13);
+            map = createMap(maplibre, this.$refs.map, position ?? ANTWERP, position ? 15 : 12.5);
 
             const showPin = () => {
                 const next = this.position();
                 pin?.remove();
-                pin = next ? createPin(L, next).addTo(map) : null;
+                pin = next ? createPin(maplibre, next).addTo(map) : null;
+
+                if (next && !map.getBounds().contains(toLngLat(next))) {
+                    map.easeTo({ center: toLngLat(next) });
+                }
             };
 
-            map.on('click', ({ latlng }) => {
-                this.latitude = latlng.lat.toFixed(6);
-                this.longitude = latlng.lng.toFixed(6);
+            map.on('click', ({ lngLat }) => {
+                this.latitude = lngLat.lat.toFixed(6);
+                this.longitude = lngLat.lng.toFixed(6);
             });
 
             this.$watch('latitude', showPin);
