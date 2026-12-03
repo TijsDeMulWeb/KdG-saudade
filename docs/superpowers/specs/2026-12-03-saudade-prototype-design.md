@@ -1,0 +1,143 @@
+# Saudade prototype design
+
+## Intent
+
+Saudade turns "we should meet up sometime" into an actual plan. It checks friends' availability, learns what they like and suggests a time, a place and a group that is free.
+
+This version is a fully working prototype for the KdG Plug & Play lab jury. Nothing in the demo path is faked. The jury must see two things:
+
+1. Why users open the app: a group of friends gets a concrete plan in a few taps.
+2. Why businesses pay: venues and organisers on a paid plan get their events into those plans and see the results in a dashboard.
+
+Users: students and young adults up to about 40. Paying side: cafés, venues, independent artists, event organisers and student associations.
+
+## Goals
+
+- Every feature below works end to end with real data stored in the database.
+- The user side is mobile-first (installable as a PWA), the venue dashboard is desktop-first.
+- The app is in English.
+- Realistic seed data (Antwerp venues, users, groups, events) so a fresh install is demo-ready.
+
+## Non-goals
+
+- Real payments. Plans are chosen and activated without a checkout.
+- Google/Outlook OAuth calendar sync. ICS links cover it.
+- Machine learning. Suggestions use transparent rule-based scoring.
+- Native mobile apps.
+- Multiple languages.
+
+## Anti-goals
+
+- Half-working screens or hardcoded demo data in views.
+- Suggestions the jury can't understand. Every suggestion shows why it was picked.
+
+## Decisions
+
+| Topic | Decision |
+|---|---|
+| Stack | Laravel 12, Livewire starter kit (Livewire 4, Fortify, Flux), Tailwind 4, Pest, Herd |
+| Approach | Hybrid (C): starter kit for auth and settings. Own pages via CRUD controllers, Form Requests, policies and Blade views. Livewire for interactive parts: swiping, availability grid, map filters, RSVP, dashboard charts |
+| Roles | `spatie/laravel-permission`: `user`, `venue`, `admin`. Feature access via permissions checked in policies |
+| Platform admin | Filament |
+| Availability | ICS link plus manual edits. Shown as green, yellow or red per slot |
+| Venue plans | Standard (free), Simple (€44.95), Plus (€89.95). Activated without payment |
+| User plans | Standard (free), Premium (€4.95): no promoted suggestions. Activated without payment |
+| Suggestions | Rule-based scoring with a "why this suggestion" explanation |
+| Map | Leaflet + OpenStreetMap tiles |
+| Extras | Discovery map, badges and shared albums are all in scope |
+
+## Approaches considered
+
+- **A. Livewire full-page components everywhere.** Fastest, but bypasses CRUD controllers and Form Requests. Rejected.
+- **B. Blank Laravel, controllers only, Livewire for widgets.** Fits the conventions, but rebuilds auth for no demo value. Rejected.
+- **C. Hybrid.** Picked: starter kit for what the jury doesn't see, our conventions for everything we write.
+
+## Features
+
+### Accounts and roles
+
+Registration asks whether you're a person or a venue/organiser. Persons get the `user` role, venues get `venue` and fill in a venue profile. Admins are seeded. A user has a unique username used to find friends.
+
+### Friends and groups
+
+- Find friends by username or a personal invite link. Requests are accepted or declined.
+- Groups ("Kot Antwerpen") contain 2 to 12 friends. The creator manages members.
+
+### Availability
+
+- Time is split into slots: morning (08–12), afternoon (12–18), evening (18–24), for the next 14 days.
+- A user can paste an ICS URL. An Artisan command, scheduled every 15 minutes, fetches each feed and stores busy periods. Users can also trigger a refresh.
+- Per slot: **red** when a busy period covers more than half of it, **yellow** when partly busy, **green** when free. Manual overrides (free, maybe, busy) win over the feed.
+- A group view shows the slot grid with per-slot counts of free members.
+
+### Interests and swiping
+
+- Categories (quiz, live music, theatre, brunch, sports, climbing, cinema, exhibitions, ...) are a lookup table.
+- Idea cards belong to a category. Swiping right or left stores a swipe and updates the user's score per category.
+- New users swipe a short deck during onboarding.
+
+### Venues and events
+
+- A venue profile has a name, description, address, location (picked on a map, no external geocoding), categories and photos.
+- Venues create events: title, category, start and end, price, capacity, optional group offer ("4+ people: free bitterballen", Plus only).
+
+### Plans
+
+| Plan | For | Gives |
+|---|---|---|
+| Standard | venues | Profile, events, appears in suggestions on merit only |
+| Simple | venues | Boost in suggestions with a "Promoted" label, basic stats (shown, invited, accepted) |
+| Plus | venues | Stronger boost, featured on the discovery map, group offers, extended stats (per day, per age group, conversion) |
+| Standard | users | Everything, including promoted suggestions |
+| Premium | users | No promoted suggestions or featured map pins |
+
+Plans are a lookup table. Switching plans takes effect immediately.
+
+### Suggestions
+
+For a group, the engine:
+
+1. Finds slots where at least 2 members (the requester included) are green, preferring more members.
+2. Collects candidate events in those slots, plus open venues for the categories the group likes.
+3. Scores each candidate: group preference for the category × share of free members × distance factor (from members' home area) + plan boost (Simple, Plus). Premium users get no boost and no promoted candidates.
+4. Shows the top 3 with an explanation ("4 of 5 are free, the group likes quizzes, 1.2 km away, promoted").
+
+Every shown suggestion logs an impression for venue stats.
+
+### Invites
+
+- One tap on a suggestion creates an invite: time, place, event, group members who are free.
+- Members accept or decline (Livewire). The invite shows who is coming.
+- Notifications via database (in-app bell) and mail.
+
+### Discovery map
+
+Leaflet map with venues and upcoming events nearby, filtered by category. Plus venues get a highlighted pin unless the viewer is Premium.
+
+### Check-in and badges
+
+- During an accepted meetup, members check in (only within the event's time window).
+- Badges are a lookup table with rules, for example "First plan", "Planner (5 meetups organised)", "Always there (5 check-ins)", "Explorer (5 categories)". Awarded by listeners on invite, accept and check-in events.
+
+### Shared albums
+
+After a meetup starts, attendees can upload photos to its album. Every attendee sees it. Stored on the public disk.
+
+### Venue dashboard
+
+Desktop-first Livewire dashboard: events, plan, impressions, invites and accepts per event, conversion, and for Plus the per-day and per-age-group charts.
+
+### Platform admin
+
+Filament panel for admins: users, venues, categories, idea cards, plans and badges.
+
+## Data rules
+
+No `enum` or `json` columns. Lookup tables for categories, plans, badges, availability statuses and invite statuses. Pivot tables for group members, venue categories and badge awards.
+
+## Calls left to the builder
+
+- Exact visual design, derived from the logo (dark teal, rounded figures around a table).
+- Chart library for the dashboard.
+- Distance factor formula and boost weights, as long as they are documented next to the scoring code.
+- Seed data content.
