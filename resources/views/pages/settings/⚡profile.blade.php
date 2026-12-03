@@ -1,6 +1,7 @@
 <?php
 
 use App\Concerns\ProfileValidationRules;
+use App\Models\User;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
@@ -16,6 +17,8 @@ new #[Title('Profile settings')] class extends Component {
     public string $name = '';
     public string $email = '';
 
+    public string $username = '';
+
     /**
      * Mount the component.
      */
@@ -23,6 +26,7 @@ new #[Title('Profile settings')] class extends Component {
     {
         $this->name = Auth::user()->name;
         $this->email = Auth::user()->email;
+        $this->username = Auth::user()->username ?? '';
     }
 
     /**
@@ -36,7 +40,15 @@ new #[Title('Profile settings')] class extends Component {
             $this->email = Str::lower($this->email);
         }
 
-        $validated = $this->validate($this->profileRules($user->id));
+        $rules = $this->profileRules($user->id);
+
+        if ($this->usesUsername) {
+            $this->username = Str::lower($this->username);
+
+            $rules['username'] = $this->usernameRules($user->id);
+        }
+
+        $validated = $this->validate($rules);
 
         $user->fill($validated);
 
@@ -68,6 +80,12 @@ new #[Title('Profile settings')] class extends Component {
     }
 
     #[Computed]
+    public function usesUsername(): bool
+    {
+        return Auth::user()->can('viewApp', User::class);
+    }
+
+    #[Computed]
     public function hasUnverifiedEmail(): bool
     {
         return Auth::user() instanceof MustVerifyEmail && ! Auth::user()->hasVerifiedEmail();
@@ -89,6 +107,10 @@ new #[Title('Profile settings')] class extends Component {
     <x-pages::settings.layout :heading="__('Profile')" :subheading="__('Update your name and email address')">
         <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
             <flux:input wire:model="name" :label="__('Name')" type="text" required autofocus autocomplete="name" />
+
+            @if ($this->usesUsername)
+                <flux:input wire:model="username" :label="__('Username')" type="text" required autocapitalize="none" />
+            @endif
 
             <div>
                 <flux:input wire:model="email" :label="__('Email')" type="email" required autocomplete="email" />

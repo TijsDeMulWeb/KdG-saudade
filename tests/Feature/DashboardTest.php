@@ -1,27 +1,31 @@
 <?php
 
-namespace Tests\Feature;
-
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
 
-class DashboardTest extends TestCase
-{
-    use RefreshDatabase;
+it('redirects guests to the login page', function () {
+    $this->get(route('dashboard'))->assertRedirect(route('login'));
+});
 
-    public function test_guests_are_redirected_to_the_login_page(): void
-    {
-        $response = $this->get(route('dashboard'));
-        $response->assertRedirect(route('login'));
-    }
+it('sends people to the app', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('dashboard'))
+        ->assertRedirect(route('app.index'));
+});
 
-    public function test_authenticated_users_can_visit_the_dashboard(): void
-    {
-        $user = User::factory()->create();
-        $this->actingAs($user);
+it('sends venues to the venue dashboard', function () {
+    $this->actingAs(User::factory()->venue()->create())
+        ->get(route('dashboard'))
+        ->assertRedirect(route('venueDashboard.index'));
+});
 
-        $response = $this->get(route('dashboard'));
-        $response->assertOk();
-    }
-}
+it('keeps venues out of the app', function () {
+    $this->actingAs(User::factory()->venue()->create())
+        ->get(route('app.index'))
+        ->assertForbidden();
+});
+
+it('keeps people out of the venue dashboard', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('venueDashboard.index'))
+        ->assertForbidden();
+});

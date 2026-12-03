@@ -33,6 +33,24 @@ trait ProfileValidationRules
     }
 
     /**
+     * Get the validation rules used to validate usernames.
+     *
+     * @return array<int, Unique|ValidationRule|array<mixed>|string>
+     */
+    protected function usernameRules(?int $userId = null): array
+    {
+        return [
+            'required',
+            'string',
+            'alpha_dash:ascii',
+            'lowercase',
+            'min:3',
+            'max:30',
+            Rule::unique(User::class)->ignore($userId),
+        ];
+    }
+
+    /**
      * Get the validation rules used to validate user emails.
      *
      * @return array<int, Unique|ValidationRule|array<mixed>|string>

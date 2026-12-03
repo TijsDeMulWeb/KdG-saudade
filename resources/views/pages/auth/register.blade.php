@@ -5,8 +5,18 @@
         <!-- Session Status -->
         <x-auth-session-status class="text-center" :status="session('status')" />
 
-        <form method="POST" action="{{ route('register.store') }}" class="flex flex-col gap-6">
+        <form
+            method="POST"
+            action="{{ route('register.store') }}"
+            class="flex flex-col gap-6"
+            x-data="{ accountType: @js(old('account_type', 'user')) }"
+        >
             @csrf
+            <flux:radio.group name="account_type" :label="__('I am')" variant="segmented" x-model="accountType">
+                <flux:radio value="user" :label="__('A person')" />
+                <flux:radio value="venue" :label="__('A venue or organiser')" />
+            </flux:radio.group>
+
             <!-- Name -->
             <flux:input
                 name="name"
@@ -16,8 +26,21 @@
                 required
                 autofocus
                 autocomplete="name"
-                :placeholder="__('Full name')"
+                :placeholder="__('Full name or venue name')"
             />
+
+            <div x-show="accountType === 'user'">
+                <flux:input
+                    name="username"
+                    :label="__('Username')"
+                    :value="old('username')"
+                    type="text"
+                    autocomplete="username"
+                    autocapitalize="none"
+                    :description="__('Friends use this to find you.')"
+                    x-bind:required="accountType === 'user'"
+                />
+            </div>
 
             <!-- Email Address -->
             <flux:input
