@@ -32,6 +32,7 @@ class DatabaseSeeder extends Seeder
         $this->call(DemoSwipeSeeder::class);
         $this->call(DemoVenueSeeder::class);
         $this->call(DemoHomeAreaSeeder::class);
+        $this->call(DemoActivitySeeder::class);
     }
 
     protected function seedFollows(User $lisa): void
