@@ -27,7 +27,7 @@ new class extends Component {
         return Category::orderBy('name')->get();
     }
 
-    /** @return BaseCollection<int, Venue> Nearest first when the viewer has a home area. */
+    /** @return BaseCollection<int, Venue> Featured first, then nearest when the viewer has a home area. */
     #[Computed]
     public function venues(): BaseCollection
     {
@@ -43,11 +43,12 @@ new class extends Component {
 
         $home = auth()->user()->homeArea();
 
-        if (! $home) {
-            return $venues->toBase();
+        if ($home) {
+            $venues = $venues->sortBy(fn (Venue $venue) => $home->kilometersTo($venue->location()));
         }
 
-        return $venues->sortBy(fn (Venue $venue) => $home->kilometersTo($venue->location()))->values()->toBase();
+        // Sorting is stable, so both halves keep their order.
+        return $venues->sortByDesc(fn (Venue $venue) => $venue->isFeaturedFor(auth()->user()))->values()->toBase();
     }
 
     /** @return array{float, float} */

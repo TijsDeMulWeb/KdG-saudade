@@ -162,7 +162,7 @@ select:focus[data-flux-control] {
 }
 
 .map-pin-featured {
-    @apply size-12 bg-signal ring-2 ring-pulp;
+    @apply z-10 size-12 bg-signal ring-2 ring-pulp;
 }
 
 .maplibregl-popup-content {

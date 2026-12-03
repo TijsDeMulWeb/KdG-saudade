@@ -125,7 +125,7 @@ Every shown suggestion logs an impression for venue stats.
 
 ### Discovery map
 
-A map with venues and upcoming events nearby, filtered by category. Plus venues get a highlighted pin unless the viewer is Premium.
+A map with venues and upcoming events nearby, filtered by category. Plus venues get a highlighted pin and are listed first, unless the viewer is Premium.
 
 ### Check-in and badges
 

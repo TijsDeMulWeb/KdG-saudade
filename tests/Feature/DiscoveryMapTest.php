@@ -41,6 +41,21 @@ it('lists the nearest venue first', function () {
     Livewire::actingAs($this->user)->test('map.discover')->assertSeeInOrder(['Zzz near', 'Aaa far']);
 });
 
+it('lists featured venues above closer ones, except for premium viewers', function () {
+    $this->user->setHomeArea(new Coordinates(51.30, 4.40));
+    Venue::factory()->create(['name' => 'Aaa near', 'latitude' => 51.30]);
+    Venue::factory()->onPlan('venue-plus')->create(['name' => 'Zzz paying', 'latitude' => 51.20]);
+
+    // Names also appear in the map data, so look at the list itself.
+    $listed = fn (User $viewer) => Livewire::actingAs($viewer)->test('map.discover')->instance()->venues->pluck('name')->all();
+
+    expect($listed($this->user))->toBe(['Zzz paying', 'Aaa near']);
+
+    $this->actingAs($this->user)->put(route('subscriptions.update'), ['plan' => 'user-premium']);
+
+    expect($listed($this->user->fresh()))->toBe(['Aaa near', 'Zzz paying']);
+});
+
 it('features plus venues, except for premium viewers', function () {
     $plus = Venue::factory()->onPlan('venue-plus')->create();
     $simple = Venue::factory()->onPlan('venue-simple')->create();
