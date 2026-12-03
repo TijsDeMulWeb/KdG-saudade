@@ -30,6 +30,7 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'is_private' => true,
             'email_verified_at' => now(),
+            'onboarded_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
             'two_factor_secret' => null,
@@ -41,6 +42,11 @@ class UserFactory extends Factory
     public function configure(): static
     {
         return $this->afterCreating(fn (User $user) => $user->assignRole('user'));
+    }
+
+    public function notOnboarded(): static
+    {
+        return $this->state(['onboarded_at' => null]);
     }
 
     public function public(): static

@@ -14,6 +14,10 @@ class RedirectToHomeController extends Controller
             return redirect()->route('venueDashboard.index');
         }
 
+        if ($request->user()->can('viewApp', User::class) && $request->user()->needsOnboarding()) {
+            return redirect()->route('onboarding.index');
+        }
+
         return redirect()->route('app.index');
     }
 }

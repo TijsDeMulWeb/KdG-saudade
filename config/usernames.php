@@ -7,7 +7,7 @@ return [
     'reserved' => [
         'about', 'admin', 'albums', 'api', 'app', 'availability', 'badges', 'build', 'calendar-feed', 'dashboard',
         'discover', 'email', 'events', 'flux', 'follow-requests', 'follows', 'forgot-password', 'groups', 'help',
-        'herd-studio', 'home', 'icons', 'invite', 'invites', 'livewire', 'login', 'logout', 'map', 'notifications',
+        'herd-studio', 'home', 'icons', 'ideas', 'invite', 'invites', 'livewire', 'login', 'logout', 'map', 'notifications', 'onboarding',
         'passkeys', 'people', 'plans', 'privacy', 'register', 'reset-password', 'saudade', 'search', 'settings',
         'storage', 'support', 'terms', 'two-factor-challenge', 'user', 'venue', 'venues',
     ],

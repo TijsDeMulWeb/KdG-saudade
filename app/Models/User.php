@@ -30,6 +30,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string|null $ics_url
  * @property Carbon|null $ics_synced_at
  * @property string|null $ics_error
+ * @property Carbon|null $onboarded_at
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
@@ -104,6 +105,23 @@ class User extends Authenticatable implements PasskeyUser
     public function availabilityOverrides(): HasMany
     {
         return $this->hasMany(AvailabilityOverride::class);
+    }
+
+    /** @return HasMany<Swipe, $this> */
+    public function swipes(): HasMany
+    {
+        return $this->hasMany(Swipe::class);
+    }
+
+    /** @return HasMany<CategoryScore, $this> */
+    public function categoryScores(): HasMany
+    {
+        return $this->hasMany(CategoryScore::class);
+    }
+
+    public function needsOnboarding(): bool
+    {
+        return $this->onboarded_at === null;
     }
 
     public function hasCalendarFeed(): bool
@@ -214,6 +232,7 @@ class User extends Authenticatable implements PasskeyUser
             'is_private' => 'boolean',
             'ics_url' => 'encrypted',
             'ics_synced_at' => 'datetime',
+            'onboarded_at' => 'datetime',
         ];
     }
 

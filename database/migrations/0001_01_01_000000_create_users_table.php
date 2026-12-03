@@ -21,6 +21,7 @@ return new class extends Migration
             $table->text('ics_url')->nullable();
             $table->timestamp('ics_synced_at')->nullable();
             $table->string('ics_error')->nullable();
+            $table->timestamp('onboarded_at')->nullable();
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');

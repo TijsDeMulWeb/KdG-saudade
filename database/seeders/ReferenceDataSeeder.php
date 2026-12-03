@@ -12,6 +12,7 @@ class ReferenceDataSeeder extends Seeder
         $this->call([
             RolesAndPermissionsSeeder::class,
             AvailabilityLookupSeeder::class,
+            IdeaSeeder::class,
         ]);
     }
 }

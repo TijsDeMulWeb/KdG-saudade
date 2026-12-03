@@ -7,6 +7,8 @@ use App\Http\Controllers\FollowRequestsController;
 use App\Http\Controllers\FollowsController;
 use App\Http\Controllers\GroupMembershipsController;
 use App\Http\Controllers\GroupsController;
+use App\Http\Controllers\IdeasController;
+use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PeopleController;
 use App\Http\Controllers\RedirectToHomeController;
 use App\Http\Controllers\RefreshCalendarFeedController;
@@ -67,6 +69,14 @@ Route::middleware('auth')->group(function () {
     Route::delete('groups/{group}/membership', [GroupMembershipsController::class, 'destroy'])
         ->can('leave', 'group')
         ->name('groupMemberships.destroy');
+
+    Route::get('onboarding', [OnboardingController::class, 'index'])
+        ->can('viewApp', User::class)
+        ->name('onboarding.index');
+
+    Route::get('ideas', [IdeasController::class, 'index'])
+        ->can('viewApp', User::class)
+        ->name('ideas.index');
 
     Route::get('availability', [AvailabilityController::class, 'index'])
         ->can('manageAvailability', User::class)
