@@ -18,6 +18,16 @@ class VenuePolicy
         return $user->can('manage venue') && $user->venue()->doesntExist();
     }
 
+    public function viewAny(User $user): bool
+    {
+        return $user->can('access admin panel');
+    }
+
+    public function delete(User $user, Venue $venue): bool
+    {
+        return $user->can('access admin panel');
+    }
+
     /** For pages about "my venue", which need one to exist. */
     public function manageOwn(User $user): bool
     {
@@ -26,6 +36,10 @@ class VenuePolicy
 
     public function update(User $user, Venue $venue): bool
     {
+        if ($user->can('access admin panel')) {
+            return true;
+        }
+
         return $user->can('manage venue') && $venue->user_id === $user->id;
     }
 

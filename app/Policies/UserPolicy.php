@@ -7,6 +7,28 @@ use App\Models\User;
 
 class UserPolicy
 {
+    public function viewAny(User $user): bool
+    {
+        return $user->can('access admin panel');
+    }
+
+    /** Accounts are made by registering. */
+    public function create(User $user): bool
+    {
+        return false;
+    }
+
+    public function update(User $user, User $other): bool
+    {
+        return $user->can('access admin panel');
+    }
+
+    /** Deleting your own account happens in settings. */
+    public function delete(User $user, User $other): bool
+    {
+        return $user->can('access admin panel') && ! $user->is($other);
+    }
+
     public function viewApp(User $user): bool
     {
         return $user->can('use app');

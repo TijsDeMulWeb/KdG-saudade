@@ -17,6 +17,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[WithoutTimestamps]
 class Category extends Model
 {
+    /** @return HasMany<Event, $this> */
+    public function events(): HasMany
+    {
+        return $this->hasMany(Event::class);
+    }
+
     /** @return HasMany<IdeaCard, $this> */
     public function ideaCards(): HasMany
     {

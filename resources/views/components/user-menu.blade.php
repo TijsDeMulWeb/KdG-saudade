@@ -15,6 +15,12 @@
             </flux:menu.item>
         @endcan
 
+        @if (auth()->user()->can('access admin panel'))
+            <flux:menu.item :href="route('filament.admin.pages.dashboard')" icon="shield-check">
+                {{ __('Admin panel') }}
+            </flux:menu.item>
+        @endif
+
         <flux:menu.item :href="route('profile.edit')" icon="cog-6-tooth" wire:navigate>
             {{ __('Settings') }}
         </flux:menu.item>

@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Suggestions\Coordinates;
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -50,7 +52,7 @@ use Spatie\Permission\Traits\HasRoles;
  */
 #[Fillable(['name', 'username', 'email', 'password', 'is_private', 'bio', 'birth_year', 'avatar_path'])]
 #[Hidden(['birth_year', 'home_latitude', 'home_longitude', 'ics_url', 'password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable implements PasskeyUser
+class User extends Authenticatable implements FilamentUser, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory;
@@ -74,6 +76,11 @@ class User extends Authenticatable implements PasskeyUser
                 Storage::disk('public')->delete($user->avatar_path);
             }
         });
+    }
+
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->can('access admin panel');
     }
 
     public function avatarUrl(): ?string
