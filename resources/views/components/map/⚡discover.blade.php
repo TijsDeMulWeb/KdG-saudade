@@ -111,7 +111,7 @@ new class extends Component {
                         {{ $venue->address }}@if ($this->distanceTo($venue) !== null), {{ __(':km km', ['km' => number_format($this->distanceTo($venue), 1)]) }}@endif
                     </span>
                     @foreach ($venue->events->take(2) as $event)
-                        <span class="mt-1 block text-sm">{{ $event->title }}, {{ $event->starts_at->format('D j M H:i') }}</span>
+                        <span class="mt-1 block text-sm">{{ $event->title }}, {{ $event->starts_at->translatedFormat('D j M H:i') }}</span>
                     @endforeach
                 </a>
             </li>

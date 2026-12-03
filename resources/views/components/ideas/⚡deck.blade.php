@@ -88,8 +88,8 @@ new class extends Component {
                 <span class="stamp absolute top-4 right-4" x-show="offset < -40" x-cloak>{{ __('No') }}</span>
 
                 <p class="font-semibold text-signal">{{ __($this->card->category->name) }}</p>
-                <h2 class="font-display text-3xl leading-tight text-balance">{{ $this->card->title }}</h2>
-                <p class="max-w-xs text-lg">{{ $this->card->description }}</p>
+                <h2 class="font-display text-3xl leading-tight text-balance">{{ __($this->card->title) }}</h2>
+                <p class="max-w-xs text-lg">{{ __($this->card->description) }}</p>
             </article>
 
             <div class="mt-4 grid grid-cols-2 gap-3">

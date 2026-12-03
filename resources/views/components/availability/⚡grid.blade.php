@@ -93,7 +93,7 @@ new class extends Component {
                             type="button"
                             wire:click="cycle('{{ $date }}', {{ $slot->id }})"
                             data-test="cell-{{ $date }}-{{ $slot->key }}"
-                            aria-label="{{ Carbon\Carbon::parse($date)->format('l j F') }}, {{ $slot->name }}: {{ $this->availability[$date][$slot->id]->label() }}"
+                            aria-label="{{ Carbon\Carbon::parse($date)->translatedFormat('l j F') }}, {{ __($slot->name) }}: {{ $this->availability[$date][$slot->id]->label() }}"
                             @class([
                                 'h-11 rounded-lg text-xs font-medium data-loading:opacity-60',
                                 $this->availability[$date][$slot->id]->cellClasses(),

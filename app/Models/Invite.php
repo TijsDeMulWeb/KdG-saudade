@@ -129,7 +129,10 @@ class Invite extends Model
     {
         $endFormat = $this->ends_at->isSameDay($this->starts_at) ? 'H:i' : 'D j M H:i';
 
-        return $this->starts_at->format('D j M H:i').' to '.$this->ends_at->format($endFormat);
+        return __(':from to :until', [
+            'from' => $this->starts_at->translatedFormat('D j M H:i'),
+            'until' => $this->ends_at->translatedFormat($endFormat),
+        ]);
     }
 
     /** @param Builder<Invite> $query */

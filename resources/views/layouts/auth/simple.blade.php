@@ -14,6 +14,10 @@
             </div>
         </div>
 
+        <div class="fixed top-4 right-4">
+            <x-locale-switcher />
+        </div>
+
         @persist('toast')
             <flux:toast.group>
                 <flux:toast />

@@ -23,6 +23,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('plan_id')->nullable()->constrained();
             $table->string('name');
+            $table->string('locale', 5)->nullable();
             $table->string('username')->nullable()->unique();
             $table->boolean('is_private')->default(true);
             $table->string('bio', 160)->nullable();

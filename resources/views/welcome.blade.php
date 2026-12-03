@@ -7,10 +7,11 @@
         <div class="mx-auto flex min-h-svh max-w-5xl flex-col px-4 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:px-8">
             <header class="flex h-20 items-center">
                 <x-app-logo :href="route('home')" class="-ms-2 text-white!" />
+                <x-locale-switcher class="ms-auto" />
             </header>
 
             <main class="flex flex-1 flex-col justify-center gap-12 py-8 lg:flex-row lg:items-center">
-                <x-coaster id="welcome" day="Thursday" time="20:00" place="De Dobbelsteen" :count="4" class="max-w-64 rotate-3 lg:order-last lg:max-w-80" />
+                <x-coaster id="welcome" :day="now()->next('Thursday')->translatedFormat('l')" time="20:00" place="De Dobbelsteen" :count="4" class="max-w-64 rotate-3 lg:order-last lg:max-w-80" />
 
                 <div class="lg:flex-1">
                 <h1 class="max-w-2xl font-display text-4xl leading-tight text-balance sm:text-5xl">

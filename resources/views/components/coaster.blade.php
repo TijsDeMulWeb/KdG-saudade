@@ -4,7 +4,7 @@
     'time',
     'place',
     'count' => 0,
-    'ring' => 'Same table, sooner',
+    'ring' => null,
 ])
 
 {{-- A plan that is on, written on a beer coaster. It is always pulp, also in dark mode. --}}
@@ -18,7 +18,7 @@
             <textPath href="#coaster-top-{{ $id }}" startOffset="50%" text-anchor="middle">SAUDADE</textPath>
         </text>
         <text class="fill-brand-800 font-display" font-size="14" letter-spacing="1.5">
-            <textPath href="#coaster-bottom-{{ $id }}" startOffset="50%" text-anchor="middle">{{ Str::upper(Str::limit($ring, 26)) }}</textPath>
+            <textPath href="#coaster-bottom-{{ $id }}" startOffset="50%" text-anchor="middle">{{ Str::upper(Str::limit($ring ?? __('Same table, sooner'), 26)) }}</textPath>
         </text>
         <circle cx="226" cy="214" r="58" fill="none" stroke="#7d5a22" stroke-width="5" opacity="0.14" />
     </svg>

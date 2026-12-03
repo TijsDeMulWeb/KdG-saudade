@@ -68,7 +68,7 @@ class Event extends Model
     public function priceLabel(): string
     {
         return $this->price_in_cents === 0
-            ? __('Free')
+            ? __('Free entry')
             : '€'.number_format($this->price_in_cents / 100, 2);
     }
 
@@ -76,7 +76,10 @@ class Event extends Model
     {
         $endFormat = $this->ends_at->isSameDay($this->starts_at) ? 'H:i' : 'D j M H:i';
 
-        return $this->starts_at->format('D j M H:i').' to '.$this->ends_at->format($endFormat);
+        return __(':from to :until', [
+            'from' => $this->starts_at->translatedFormat('D j M H:i'),
+            'until' => $this->ends_at->translatedFormat($endFormat),
+        ]);
     }
 
     /** An offer stays saved when a venue changes plan, but only shows while the plan includes it. */

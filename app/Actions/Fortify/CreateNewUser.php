@@ -41,6 +41,7 @@ class CreateNewUser implements CreatesNewUsers
         ]);
 
         $user->assignRole($validated['account_type']);
+        $user->forceFill(['locale' => app()->getLocale()])->save();
 
         return $user;
     }

@@ -2,9 +2,9 @@
 
 <a href="{{ route('invites.show', $invite) }}" class="card flex items-stretch gap-3 p-3" wire:navigate>
     <span class="flex w-14 shrink-0 flex-col items-center justify-center border-r-2 border-dashed border-zinc-300 pr-3 text-brand-800 dark:border-zinc-600 dark:text-pulp">
-        <span class="text-sm font-semibold">{{ $invite->starts_at->format('D') }}</span>
+        <span class="text-sm font-semibold">{{ $invite->starts_at->translatedFormat('D') }}</span>
         <span class="font-display text-2xl leading-none">{{ $invite->starts_at->format('j') }}</span>
-        <span class="text-sm">{{ $invite->starts_at->format('M') }}</span>
+        <span class="text-sm">{{ $invite->starts_at->translatedFormat('M') }}</span>
     </span>
 
     <span class="min-w-0 flex-1">

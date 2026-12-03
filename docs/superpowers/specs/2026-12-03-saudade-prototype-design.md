@@ -15,7 +15,7 @@ Users: students and young adults up to about 40. Paying side: cafés, venues, in
 
 - Every feature below works end to end with real data stored in the database.
 - The user side is mobile-first (installable as a PWA), the venue dashboard is desktop-first.
-- The app is in English.
+- The app is in English and Dutch. A visitor gets their browser language and can switch; messages are written in the language of whoever receives them. Content typed by venues and people stays as written, and the Filament admin stays English.
 - Realistic seed data (Antwerp venues, users, groups, events) so a fresh install is demo-ready.
 
 ## Non-goals
@@ -24,7 +24,7 @@ Users: students and young adults up to about 40. Paying side: cafés, venues, in
 - Google/Outlook OAuth calendar sync. ICS links cover it.
 - Machine learning. Suggestions use transparent rule-based scoring.
 - Native mobile apps.
-- Multiple languages.
+- Languages beyond English and Dutch.
 - A social feed, follower or following counts, likes, comments and free posts. Saudade is about less screen time.
 
 ## Anti-goals

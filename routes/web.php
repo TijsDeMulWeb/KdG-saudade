@@ -11,6 +11,7 @@ use App\Http\Controllers\GroupsController;
 use App\Http\Controllers\HomeAreaController;
 use App\Http\Controllers\IdeasController;
 use App\Http\Controllers\InvitesController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MeetupPhotosController;
 use App\Http\Controllers\NotificationsController;
 use App\Http\Controllers\OnboardingController;
@@ -32,6 +33,8 @@ use App\Models\Venue;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
+
+Route::put('locale', [LocaleController::class, 'update'])->name('locale.update');
 
 Route::middleware('auth')->group(function () {
     Route::get('dashboard', RedirectToHomeController::class)->name('dashboard');

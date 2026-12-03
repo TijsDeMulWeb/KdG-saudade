@@ -1,7 +1,7 @@
-<x-layouts::app :title="__('Plans')">
+<x-layouts::app :title="__('Subscriptions')">
     <x-flash-status />
 
-    <flux:heading size="xl" level="1" class="font-display">{{ __('Plans') }}</flux:heading>
+    <flux:heading size="xl" level="1" class="font-display">{{ __('Subscriptions') }}</flux:heading>
     <flux:text class="mt-1">{{ __('This is a prototype: nothing is charged and a plan is active right away.') }}</flux:text>
 
     <ul class="mt-6 grid gap-4 lg:grid-cols-3">

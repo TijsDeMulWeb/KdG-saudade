@@ -6,6 +6,7 @@ use App\Suggestions\Coordinates;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -29,6 +30,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property int $id
  * @property int|null $plan_id
  * @property string $name
+ * @property string|null $locale
  * @property string|null $username
  * @property bool $is_private
  * @property string|null $bio
@@ -52,7 +54,7 @@ use Spatie\Permission\Traits\HasRoles;
  */
 #[Fillable(['name', 'username', 'email', 'password', 'is_private', 'bio', 'birth_year', 'avatar_path'])]
 #[Hidden(['birth_year', 'home_latitude', 'home_longitude', 'ics_url', 'password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable implements FilamentUser, PasskeyUser
+class User extends Authenticatable implements FilamentUser, HasLocalePreference, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory;
@@ -330,5 +332,11 @@ class User extends Authenticatable implements FilamentUser, PasskeyUser
         return Str::length($initials) > 1
             ? Str::substr($initials, 0, 1).Str::substr($initials, -1)
             : $initials;
+    }
+
+    /** Messages are written in the language of whoever receives them. */
+    public function preferredLocale(): string
+    {
+        return $this->locale ?? config('app.fallback_locale');
     }
 }

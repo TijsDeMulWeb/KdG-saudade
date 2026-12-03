@@ -56,7 +56,7 @@ class Suggestion
             return $this->event->periodLabel();
         }
 
-        return Carbon::parse($this->date)->format('D j M').', '.strtolower(__($this->slot->name));
+        return Carbon::parse($this->date)->translatedFormat('D j M').', '.strtolower(__($this->slot->name));
     }
 
     /** @return list<string> Why this was picked, in plain words. */

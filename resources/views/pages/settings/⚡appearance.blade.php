@@ -18,5 +18,8 @@ new #[Title('Appearance settings')] class extends Component {
             <flux:radio value="dark" icon="moon">{{ __('Dark') }}</flux:radio>
             <flux:radio value="system" icon="computer-desktop">{{ __('System') }}</flux:radio>
         </flux:radio.group>
+
+        <flux:heading class="mt-6 mb-2">{{ __('Language') }}</flux:heading>
+        <x-locale-switcher />
     </x-pages::settings.layout>
 </section>

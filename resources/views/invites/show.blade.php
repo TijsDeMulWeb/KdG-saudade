@@ -4,11 +4,11 @@
     @if ($invite->isOn() && ! $invite->hasEnded())
         <x-coaster
             :id="$invite->id"
-            :day="$invite->starts_at->format('l')"
+            :day="$invite->starts_at->translatedFormat('l')"
             :time="$invite->starts_at->format('H:i')"
             :place="$invite->location"
             :count="$invite->acceptedCount()"
-            :ring="$invite->group?->name ?? 'Same table, sooner'"
+            :ring="$invite->group?->name"
             class="mb-8"
         />
     @endif

@@ -8,11 +8,11 @@
             <a href="{{ route('invites.show', $table) }}" class="mt-4 block px-6" wire:navigate>
                 <x-coaster
                     :id="$table->id"
-                    :day="$table->starts_at->format('l')"
+                    :day="$table->starts_at->translatedFormat('l')"
                     :time="$table->starts_at->format('H:i')"
                     :place="$table->location"
                     :count="$table->acceptedCount()"
-                    :ring="$table->group?->name ?? 'Same table, sooner'"
+                    :ring="$table->group?->name"
                 />
                 <span class="mt-5 block font-display text-xl">{{ $table->title }}</span>
                 <span class="block text-zinc-500 dark:text-zinc-400">{{ $table->periodLabel() }}</span>
@@ -36,13 +36,13 @@
     </section>
 
     <div class="mt-6 grid grid-cols-2 gap-3">
-        <a href="{{ route('ideas.index') }}" class="block rounded-md bg-signal p-4 text-white shadow-[0_3px_0_var(--color-signal-deep)]" wire:navigate>
-            <span class="block font-display text-lg">{{ __('Ideas') }}</span>
+        <a href="{{ route('ideas.index') }}" class="block min-w-0 rounded-md bg-signal p-4 text-white shadow-[0_3px_0_var(--color-signal-deep)]" wire:navigate>
+            <span class="block font-display text-base break-words hyphens-auto">{{ __('Ideas') }}</span>
             <span class="mt-1 block text-sm leading-snug">{{ __('Swipe to tell us what you like doing.') }}</span>
         </a>
 
-        <a href="{{ route('availability.index') }}" class="block rounded-md bg-brand-800 p-4 text-pulp shadow-[0_3px_0_var(--color-brand-950)] dark:bg-pulp dark:text-brand-900 dark:shadow-[0_3px_0_#bfbcb0]" wire:navigate>
-            <span class="block font-display text-lg">{{ __('Availability') }}</span>
+        <a href="{{ route('availability.index') }}" class="block min-w-0 rounded-md bg-brand-800 p-4 text-pulp shadow-[0_3px_0_var(--color-brand-950)] dark:bg-pulp dark:text-brand-900 dark:shadow-[0_3px_0_#bfbcb0]" wire:navigate>
+            <span class="block font-display text-base break-words hyphens-auto">{{ __('Availability') }}</span>
             <span class="mt-1 block text-sm leading-snug">{{ __('Link your calendar or set when you are free.') }}</span>
         </a>
     </div>

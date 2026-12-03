@@ -7,7 +7,7 @@
         @if ($badges->isEmpty())
             <flux:text class="mt-2">{{ __('No badges yet. Check in at a meetup to earn your first.') }}</flux:text>
         @else
-            <ul class="mt-3 grid grid-cols-2 gap-3">
+            <ul class="mt-3 grid gap-3 sm:grid-cols-2">
                 @foreach ($badges as $badge)
                     <li class="flex items-center gap-3 card p-3">
                         <span class="flex size-12 shrink-0 items-center justify-center rounded-full border-3 border-brand-800 bg-pulp text-signal">

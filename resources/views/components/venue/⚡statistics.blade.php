@@ -111,7 +111,7 @@ new class extends Component {
                         <tr wire:key="event-{{ $event->id }}" class="border-t dark:border-zinc-700">
                             <th scope="row" class="px-4 py-2 text-start font-normal">
                                 {{ $event->title }}
-                                <span class="block text-zinc-500">{{ $event->starts_at->format('D j M H:i') }}</span>
+                                <span class="block text-zinc-500">{{ $event->starts_at->translatedFormat('D j M H:i') }}</span>
                             </th>
                             <td class="px-4 py-2 text-end">{{ $event->impressions_count }}</td>
                             <td class="px-4 py-2 text-end">{{ $event->invites_count }}</td>

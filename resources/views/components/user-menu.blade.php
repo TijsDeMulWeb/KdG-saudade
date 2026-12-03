@@ -25,6 +25,12 @@
             {{ __('Settings') }}
         </flux:menu.item>
 
+        <div class="px-2 py-1.5">
+            <x-locale-switcher />
+        </div>
+
+        <flux:menu.separator />
+
         <form method="POST" action="{{ route('logout') }}" class="w-full">
             @csrf
             <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle" class="w-full cursor-pointer" data-test="logout-button">

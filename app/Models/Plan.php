@@ -56,7 +56,7 @@ class Plan extends Model
     public function priceLabel(): string
     {
         return $this->price_in_cents === 0
-            ? __('Free')
+            ? __('Free of charge')
             : __(':price a month', ['price' => '€'.number_format($this->price_in_cents / 100, 2)]);
     }
 
