@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Carbon;
 
 /**
@@ -37,6 +39,24 @@ class Event extends Model
     public function venue(): BelongsTo
     {
         return $this->belongsTo(Venue::class);
+    }
+
+    /** @return HasMany<SuggestionImpression, $this> */
+    public function impressions(): HasMany
+    {
+        return $this->hasMany(SuggestionImpression::class);
+    }
+
+    /** @return HasMany<Invite, $this> */
+    public function invites(): HasMany
+    {
+        return $this->hasMany(Invite::class);
+    }
+
+    /** @return HasManyThrough<Invitee, Invite, $this> */
+    public function invitees(): HasManyThrough
+    {
+        return $this->hasManyThrough(Invitee::class, Invite::class);
     }
 
     /** @return BelongsTo<Category, $this> */

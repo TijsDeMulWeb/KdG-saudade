@@ -29,6 +29,16 @@ class VenuePolicy
         return $user->can('manage venue') && $venue->user_id === $user->id;
     }
 
+    public function viewStatistics(User $user, Venue $venue): bool
+    {
+        return $this->update($user, $venue) && $venue->plan->hasFeature(PlanFeature::BasicStats);
+    }
+
+    public function viewExtendedStatistics(User $user, Venue $venue): bool
+    {
+        return $this->update($user, $venue) && $venue->plan->hasFeature(PlanFeature::ExtendedStats);
+    }
+
     public function offerGroupDeals(User $user, Venue $venue): bool
     {
         return $this->update($user, $venue) && $venue->plan->hasFeature(PlanFeature::GroupOffers);

@@ -13,6 +13,8 @@
         </div>
     </div>
 
+    <livewire:venue.statistics />
+
     <section class="mt-8">
         <flux:heading size="lg" level="2" class="font-display">{{ __('Next up') }}</flux:heading>
 

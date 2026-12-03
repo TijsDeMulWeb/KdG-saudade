@@ -26,6 +26,7 @@ return new class extends Migration
             $table->string('username')->nullable()->unique();
             $table->boolean('is_private')->default(true);
             $table->string('bio', 160)->nullable();
+            $table->unsignedSmallInteger('birth_year')->nullable();
             $table->string('avatar_path')->nullable();
             $table->text('ics_url')->nullable();
             $table->timestamp('ics_synced_at')->nullable();

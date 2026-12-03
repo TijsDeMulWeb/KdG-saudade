@@ -58,6 +58,12 @@ trait ProfileValidationRules
     }
 
     /** @return array<int, string> */
+    protected function birthYearRules(): array
+    {
+        return ['nullable', 'integer', 'min:'.(now()->year - 110), 'max:'.(now()->year - 13)];
+    }
+
+    /** @return array<int, string> */
     protected function photoRules(): array
     {
         return ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240', 'dimensions:max_width=5000,max_height=5000'];

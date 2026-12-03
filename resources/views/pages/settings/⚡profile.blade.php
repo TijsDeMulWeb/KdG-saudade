@@ -28,6 +28,8 @@ new #[Title('Profile settings')] class extends Component {
 
     public string $bio = '';
 
+    public string $birthYear = '';
+
     public ?TemporaryUploadedFile $photo = null;
 
     /**
@@ -40,6 +42,7 @@ new #[Title('Profile settings')] class extends Component {
         $this->username = Auth::user()->username ?? '';
         $this->isPrivate = Auth::user()->is_private;
         $this->bio = Auth::user()->bio ?? '';
+        $this->birthYear = (string) Auth::user()->birth_year;
     }
 
     /**
@@ -61,14 +64,16 @@ new #[Title('Profile settings')] class extends Component {
             $rules['username'] = $this->usernameRules($user->id);
             $rules['bio'] = $this->bioRules();
             $rules['photo'] = $this->photoRules();
+            $rules['birthYear'] = $this->birthYearRules();
         }
 
         $validated = $this->validate($rules);
 
-        $user->fill(collect($validated)->except('photo')->all());
+        $user->fill(collect($validated)->except(['photo', 'birthYear'])->all());
 
         if ($this->usesUsername) {
             $user->is_private = $this->isPrivate;
+            $user->birth_year = $this->birthYear === '' ? null : (int) $this->birthYear;
         }
 
         if ($user->isDirty('email')) {
@@ -182,6 +187,8 @@ new #[Title('Profile settings')] class extends Component {
                 <flux:input wire:model="username" :label="__('Username')" type="text" required autocapitalize="none" />
 
                 <flux:textarea wire:model="bio" :label="__('Bio')" rows="3" maxlength="160" :placeholder="__('What do you like doing with friends?')" />
+
+                <flux:input wire:model="birthYear" :label="__('Birth year (optional)')" inputmode="numeric" maxlength="4" :description="__('Never shown to anyone. Venues only see totals per age group.')" />
 
                 <flux:switch
                     wire:model="isPrivate"

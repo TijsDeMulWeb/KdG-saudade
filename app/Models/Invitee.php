@@ -61,6 +61,19 @@ class Invitee extends Model
         $query->whereNotNull('checked_in_at');
     }
 
+    /**
+     * Everyone but the organizer, who is coming by definition.
+     *
+     * @param  Builder<Invitee>  $query
+     */
+    #[Scope]
+    protected function guests(Builder $query): void
+    {
+        $query->whereHas('invite', fn (Builder $invite) => $invite->where(fn (Builder $invite) => $invite
+            ->whereNull('invites.organizer_id')
+            ->orWhereColumn('invites.organizer_id', '!=', 'invitees.user_id')));
+    }
+
     /** @return array<string, string> */
     protected function casts(): array
     {

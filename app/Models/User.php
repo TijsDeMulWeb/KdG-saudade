@@ -30,6 +30,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string|null $username
  * @property bool $is_private
  * @property string|null $bio
+ * @property int|null $birth_year
  * @property string|null $avatar_path
  * @property string|null $ics_url
  * @property Carbon|null $ics_synced_at
@@ -47,8 +48,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'username', 'email', 'password', 'is_private', 'bio', 'avatar_path'])]
-#[Hidden(['home_latitude', 'home_longitude', 'ics_url', 'password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Fillable(['name', 'username', 'email', 'password', 'is_private', 'bio', 'birth_year', 'avatar_path'])]
+#[Hidden(['birth_year', 'home_latitude', 'home_longitude', 'ics_url', 'password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
