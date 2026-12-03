@@ -63,7 +63,7 @@ class DemoVenueSeeder extends Seeder
                 'plan' => 'venue-plus',
                 'categories' => ['quiz', 'live-music'],
                 'events' => [
-                    ['Thursday pub quiz', 'quiz', 1, 20, 300, 60, '4+ people: free bitterballen'],
+                    ['Weekly pub quiz', 'quiz', 1, 20, 300, 60, '4+ people: free bitterballen'],
                     ['Jazz trio', 'live-music', 4, 20, 0, 80, null],
                     ['Music quiz', 'quiz', 8, 20, 300, 60, '4+ people: first round on us'],
                 ],
@@ -106,7 +106,7 @@ class DemoVenueSeeder extends Seeder
                 'categories' => ['games', 'quiz', 'brunch'],
                 'events' => [
                     ['Game night', 'games', 2, 19, 500, 40, null],
-                    ['Sunday brunch and games', 'brunch', 3, 11, 1800, 30, null],
+                    ['Brunch and games', 'brunch', 3, 11, 1800, 30, null],
                     ['Quiz for small teams', 'quiz', 10, 20, 400, 40, null],
                     ['Winter game marathon', 'games', 13, 14, 800, 40, null],
                 ],

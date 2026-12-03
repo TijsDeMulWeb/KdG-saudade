@@ -59,6 +59,11 @@ class DemoActivitySeeder extends Seeder
         $people = User::role('user')->orderBy('id')->get();
 
         foreach (Venue::with(['plan', 'categories'])->orderBy('id')->get() as $venue) {
+            // What is coming up has already been suggested in the past days.
+            foreach ($venue->events()->upcoming()->limit(2)->get() as $event) {
+                $this->seedImpressions($venue, $event, $this->daysUpTo(CarbonImmutable::yesterday()), $people);
+            }
+
             foreach ([26, 19, 12, 5] as $index => $daysAgo) {
                 $start = CarbonImmutable::today()->subDays($daysAgo + $venue->id % 3)->setTime(20, 0);
                 $category = $venue->categories->values()->get($index % $venue->categories->count());
@@ -72,7 +77,7 @@ class DemoActivitySeeder extends Seeder
                     'capacity' => 40,
                 ]);
 
-                $this->seedImpressions($venue, $event, $people);
+                $this->seedImpressions($venue, $event, $this->daysUpTo($event->starts_at), $people);
 
                 if ($index % 2 === $venue->id % 2) {
                     $this->seedPastMeetup($venue, $event, $people);
@@ -84,13 +89,14 @@ class DemoActivitySeeder extends Seeder
     /**
      * Paying venues get seen more, which is what they pay for.
      *
+     * @param  list<string>  $dates
      * @param  Collection<int, User>  $people
      */
-    protected function seedImpressions(Venue $venue, Event $event, Collection $people): void
+    protected function seedImpressions(Venue $venue, Event $event, array $dates, Collection $people): void
     {
         $reach = 20 + count($venue->plan->features()) * 8;
 
-        foreach (range(0, 5) as $daysBefore) {
+        foreach ($dates as $date) {
             foreach ($people as $person) {
                 if (mt_rand(1, 100) > $reach) {
                     continue;
@@ -100,11 +106,17 @@ class DemoActivitySeeder extends Seeder
                     'user_id' => $person->id,
                     'venue_id' => $venue->id,
                     'event_id' => $event->id,
-                    'shown_on' => $event->starts_at->copy()->subDays($daysBefore)->toDateString(),
+                    'shown_on' => $date,
                     'promoted' => $venue->plan->features() !== [],
                 ]);
             }
         }
+    }
+
+    /** @return list<string> The given day and the five before it. */
+    protected function daysUpTo(CarbonInterface $last): array
+    {
+        return array_map(fn (int $daysBefore) => $last->copy()->subDays($daysBefore)->toDateString(), range(0, 5));
     }
 
     /** @param Collection<int, User> $people */
