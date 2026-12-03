@@ -1,0 +1,115 @@
+<?php
+
+use App\Availability\AvailabilityWindow;
+use App\Models\Category;
+use App\Models\Venue;
+use App\Suggestions\Coordinates;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as BaseCollection;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\Url;
+use Livewire\Component;
+
+new class extends Component {
+    protected const array ANTWERP = [51.2194, 4.4025];
+
+    #[Url]
+    public string $category = '';
+
+    public function updatedCategory(): void
+    {
+        $this->dispatch('venues-changed', pins: $this->pins());
+    }
+
+    #[Computed]
+    public function categories(): Collection
+    {
+        return Category::orderBy('name')->get();
+    }
+
+    /** @return BaseCollection<int, Venue> Nearest first when the viewer has a home area. */
+    #[Computed]
+    public function venues(): BaseCollection
+    {
+        $venues = Venue::with([
+            'plan',
+            'events' => fn ($events) => $events->upcoming()
+                ->where('starts_at', '<', AvailabilityWindow::end())
+                ->when($this->category !== '', fn ($events) => $events->whereRelation('category', 'key', $this->category)),
+        ])
+            ->when($this->category !== '', fn ($query) => $query->offering($this->category))
+            ->orderBy('name')
+            ->get();
+
+        $home = auth()->user()->homeArea();
+
+        if (! $home) {
+            return $venues->toBase();
+        }
+
+        return $venues->sortBy(fn (Venue $venue) => $home->kilometersTo($venue->location()))->values()->toBase();
+    }
+
+    /** @return array{float, float} */
+    public function center(): array
+    {
+        $home = auth()->user()->homeArea();
+
+        return $home ? [$home->latitude, $home->longitude] : self::ANTWERP;
+    }
+
+    public function distanceTo(Venue $venue): ?float
+    {
+        return auth()->user()->homeArea()?->kilometersTo($venue->location());
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function pins(): array
+    {
+        return $this->venues->map(fn (Venue $venue) => [
+            'name' => $venue->name,
+            'url' => route('venues.show', $venue),
+            'latitude' => $venue->latitude,
+            'longitude' => $venue->longitude,
+            'featured' => $venue->isFeaturedFor(auth()->user()),
+            'next' => $venue->events->first()?->title,
+        ])->values()->all();
+    }
+};
+?>
+
+<div>
+    <div wire:ignore x-data="discoveryMap(@js($this->center()), @js($this->pins()))" x-on:venues-changed.window="update($event.detail.pins)">
+        <div x-ref="map" class="isolate h-72 rounded-2xl border bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800"></div>
+    </div>
+
+    <flux:select wire:model.live="category" :label="__('Show')" class="mt-4">
+        <flux:select.option value="">{{ __('Everything') }}</flux:select.option>
+        @foreach ($this->categories as $option)
+            <flux:select.option :value="$option->key">{{ __($option->name) }}</flux:select.option>
+        @endforeach
+    </flux:select>
+
+    <ul class="mt-4 space-y-3">
+        @forelse ($this->venues as $venue)
+            <li wire:key="venue-{{ $venue->id }}">
+                <a href="{{ route('venues.show', $venue) }}" class="block rounded-2xl border bg-white p-4 dark:border-zinc-700 dark:bg-zinc-800" wire:navigate>
+                    <span class="flex items-start justify-between gap-3">
+                        <span class="font-medium">{{ $venue->name }}</span>
+                        @if ($venue->isFeaturedFor(auth()->user()))
+                            <flux:badge color="amber" size="sm">{{ __('Featured') }}</flux:badge>
+                        @endif
+                    </span>
+                    <span class="block text-sm text-zinc-500">
+                        {{ $venue->address }}@if ($this->distanceTo($venue) !== null), {{ __(':km km', ['km' => number_format($this->distanceTo($venue), 1)]) }}@endif
+                    </span>
+                    @foreach ($venue->events->take(2) as $event)
+                        <span class="mt-1 block text-sm">{{ $event->title }}, {{ $event->starts_at->format('D j M H:i') }}</span>
+                    @endforeach
+                </a>
+            </li>
+        @empty
+            <li><flux:text>{{ __('Nothing here for this category yet.') }}</flux:text></li>
+        @endforelse
+    </ul>
+</div>

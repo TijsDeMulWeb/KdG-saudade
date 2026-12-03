@@ -27,6 +27,9 @@
                 <x-bottom-nav-item icon="user-group" :href="route('groups.index')" :current="request()->routeIs('groups.*')">
                     {{ __('Groups') }}
                 </x-bottom-nav-item>
+                <x-bottom-nav-item icon="map" :href="route('map.index')" :current="request()->routeIs('map.*')">
+                    {{ __('Map') }}
+                </x-bottom-nav-item>
                 <x-bottom-nav-item icon="magnifying-glass" :href="route('people.search')" :current="request()->routeIs('people.search')">
                     {{ __('Search') }}
                 </x-bottom-nav-item>

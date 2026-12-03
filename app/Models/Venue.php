@@ -2,9 +2,12 @@
 
 namespace App\Models;
 
+use App\Enums\PlanFeature;
 use App\Suggestions\Coordinates;
 use Database\Factories\VenueFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -68,6 +71,24 @@ class Venue extends Model
     public function events(): HasMany
     {
         return $this->hasMany(Event::class);
+    }
+
+    public function isFeaturedFor(User $viewer): bool
+    {
+        return $this->plan->hasFeature(PlanFeature::FeaturedOnMap) && ! $viewer->can('hidePromotions', User::class);
+    }
+
+    /**
+     * Venues of a category, or with something of that category coming up.
+     *
+     * @param  Builder<Venue>  $query
+     */
+    #[Scope]
+    protected function offering(Builder $query, string $categoryKey): void
+    {
+        $query->where(fn (Builder $query) => $query
+            ->whereRelation('categories', 'key', $categoryKey)
+            ->orWhereHas('events', fn (Builder $events) => $events->where('ends_at', '>', now())->whereRelation('category', 'key', $categoryKey)));
     }
 
     public function location(): Coordinates

@@ -103,6 +103,10 @@ Route::middleware('auth')->group(function () {
         ->can('delete', 'invite')
         ->name('invites.destroy');
 
+    Route::view('map', 'map.index')
+        ->can('viewApp', User::class)
+        ->name('map.index');
+
     Route::get('notifications', [NotificationsController::class, 'index'])
         ->can('viewApp', User::class)
         ->name('notifications.index');
