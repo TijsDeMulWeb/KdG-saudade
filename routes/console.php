@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('sync-calendar-feeds')->everyFifteenMinutes()->withoutOverlapping();
+Schedule::command('close-stale-games')->hourly();

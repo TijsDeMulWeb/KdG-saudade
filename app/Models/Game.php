@@ -114,6 +114,54 @@ class Game extends Model
         return $this->players()->where('seat', $this->turn_seat)->first();
     }
 
+    /** The player that comes after a seat, in the direction of play. */
+    public function playerAfter(int $seat): GamePlayer
+    {
+        $operator = $this->direction > 0 ? '>' : '<';
+        $order = $this->direction > 0 ? 'asc' : 'desc';
+
+        return $this->players()->where('seat', $operator, $seat)->reorder('seat', $order)->first()
+            ?? $this->players()->reorder('seat', $order)->firstOrFail();
+    }
+
+    public function passTurn(int $steps = 1): void
+    {
+        $seat = (int) $this->turn_seat;
+
+        for ($step = 0; $step < $steps; $step++) {
+            $seat = $this->playerAfter($seat)->seat;
+        }
+
+        $this->turn_seat = $seat;
+        $this->save();
+    }
+
+    /** Right before playing the second to last card, or while holding the last one. */
+    public function mayCallLast(GamePlayer $player): bool
+    {
+        if ($player->called_last) {
+            return false;
+        }
+
+        $cards = $player->cards()->count();
+
+        if ($cards === 1) {
+            return true;
+        }
+
+        return $cards === 2 && $player->seat === $this->turn_seat;
+    }
+
+    /** Forgetting to call can be punished until the player's next turn starts. */
+    public function mayBeCalledOut(GamePlayer $player): bool
+    {
+        if ($player->called_last || $player->seat === $this->turn_seat) {
+            return false;
+        }
+
+        return $player->cards()->count() === 1;
+    }
+
     public function topCard(): ?GameCard
     {
         return $this->cards()->discardStack()->with('type')->reorder('position', 'desc')->first();
