@@ -2,7 +2,7 @@
     <x-flash-status />
 
     <div class="flex flex-col items-center gap-3 pt-6 text-center">
-        <x-user-avatar :user="$person" size="xl" class="size-28! text-2xl!" />
+        <x-user-avatar :user="$person" size="xl" class="size-28! text-4xl! ring-4 ring-pulp" />
 
         <div>
             <flux:heading size="xl" level="1" class="font-display">{{ $person->name }}</flux:heading>
@@ -36,6 +36,10 @@
         @endif
     </div>
 
-    <x-profile.badges :badges="$badges" />
-    <x-profile.photos :photos="$photos" :person="$person" />
+    @if($person->is(auth()->user()))
+        <x-profile.shortcuts />
+    @endif
+
+    <x-profile.badges :badges="$badges" :own="$person->is(auth()->user())" />
+    <x-profile.photos :photos="$photos" :person="$person" :own="$person->is(auth()->user())" />
 </x-layouts::app>

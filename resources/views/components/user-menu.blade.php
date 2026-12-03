@@ -1,5 +1,5 @@
 <flux:dropdown position="bottom" align="end">
-    <flux:profile :avatar="auth()->user()->avatarUrl()" :initials="auth()->user()->initials()" icon-trailing="chevron-down" avatar:class="bg-signal! text-white! font-bold!" data-test="user-menu-button" />
+    <flux:profile :avatar="auth()->user()->avatarUrl()" :initials="auth()->user()->initials()" icon-trailing="chevron-down" circle avatar:class="bg-signal! text-white! font-bold!" data-test="user-menu-button" />
 
     <flux:menu>
         <div class="px-2 py-1.5">

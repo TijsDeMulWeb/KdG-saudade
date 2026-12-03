@@ -84,12 +84,12 @@ new class extends Component {
         <div x-ref="map" class="card isolate h-96 overflow-hidden"></div>
     </div>
 
-    <fieldset class="mt-4">
+    <fieldset class="mt-4 min-w-0">
         <legend class="sr-only">{{ __('Show') }}</legend>
 
         <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2">
             @foreach (['' => 'Everything', ...$this->categories->pluck('name', 'key')] as $key => $name)
-                <label class="card shrink-0 cursor-pointer px-3 py-2 text-sm font-bold has-checked:bg-signal has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-signal" wire:key="filter-{{ $key }}">
+                <label class="card relative shrink-0 cursor-pointer px-3 py-2 text-sm font-bold has-checked:bg-signal has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-signal" wire:key="filter-{{ $key }}">
                     <input type="radio" wire:model.live="category" value="{{ $key }}" class="sr-only">
                     {{ __($name) }}
                 </label>

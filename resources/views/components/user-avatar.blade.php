@@ -9,6 +9,7 @@
     :name="$user->name"
     :initials="$user->initials()"
     :size="$size"
+    circle
     {{ $attributes->class([
         'font-bold!',
         'bg-brand-600! text-white!' => $user->id % 4 === 0,
