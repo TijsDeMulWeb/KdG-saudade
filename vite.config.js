@@ -13,8 +13,11 @@ export default defineConfig({
             ],
             refresh: true,
             fonts: [
-                bunny('Instrument Sans', {
+                bunny('Figtree', {
                     weights: [400, 500, 600],
+                }),
+                bunny('Outfit', {
+                    weights: [600, 700],
                 }),
             ],
         }),
